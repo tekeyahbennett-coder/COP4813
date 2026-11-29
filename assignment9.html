@@ -39,8 +39,8 @@
     let dy = 3;
     const speed = Math.sqrt(dx * dx + dy * dy);   // keep this speed after every bounce
 
-    // Bright rainbow colors: red, orange, yellow, green, blue, indigo, violet
-    const rainbow = ['#FF1744', '#FF9100', '#FFEA00', '#00E676', '#2979FF', '#651FFF', '#D500F9'];
+    // Bright neon toy colors: red, orange, yellow, green, blue, indigo, violet
+    const rainbow = ['#FF0000', '#FF6600', '#FFFF00', '#00FF00', '#0080FF', '#6A00FF', '#CC00FF'];
     let colorIndex = 0;
     let color = rainbow[colorIndex];
     let ballVisible = true;
@@ -54,10 +54,10 @@
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fillStyle = color;
-      ctx.shadowColor = color;               // glow so the color pops
-      ctx.shadowBlur = 20;
       ctx.fill();
-      ctx.shadowBlur = 0;                    // turn glow off for everything else
+      ctx.lineWidth = 2;                     // thin dark outline makes the colors pop
+      ctx.strokeStyle = '#222222';
+      ctx.stroke();
       ctx.closePath();
     }
 
@@ -69,6 +69,9 @@
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fillStyle = p.color;
         ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#222222';
+        ctx.stroke();
         ctx.closePath();
       }
       ctx.globalAlpha = 1;                   // reset so the ball isn't faded
