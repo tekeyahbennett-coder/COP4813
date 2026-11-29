@@ -21,7 +21,7 @@
 </head>
 <body>
   <h1>Wiggle to Wings</h1>
-  <p>Click the caterpillar to turn it into a butterfly and watch it fly away. A new caterpillar appears in the next color of the rainbow.</p>
+  <p>Catch the black caterpillar by clicking it, and it turns into a butterfly and flies away. Every butterfly is the next color of the rainbow.</p>
   <canvas id="myCanvas" width="600" height="400"></canvas>
   <div id="info">Butterflies: <span id="count">0</span></div>
   <p><a href="assignments.html">Back to My Assignments</a></p>
@@ -31,7 +31,7 @@
     const canvas = document.getElementById('myCanvas');
     const ctx = canvas.getContext('2d');
 
-    // Bright neon toy colors: red, orange, yellow, green, blue, indigo, violet
+    // Bright neon toy colors for the butterflies: red, orange, yellow, green, blue, indigo, violet
     const rainbow = ['#FF0000', '#FF6600', '#FFFF00', '#00FF00', '#0080FF', '#6A00FF', '#CC00FF'];
     let colorIndex = 0;
     let color = rainbow[colorIndex];
@@ -62,7 +62,7 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(Math.atan2(dy, dx));          // point the head the way it is moving
-      ctx.strokeStyle = '#222222';
+      ctx.strokeStyle = '#666666';             // gray outline shows each black segment
       ctx.lineWidth = 2;
 
       // 5 segments from tail (i = 0) to head (i = 4)
@@ -74,7 +74,7 @@
 
         ctx.beginPath();
         ctx.arc(sx, sy, r, 0, Math.PI * 2);
-        ctx.fillStyle = color;
+        ctx.fillStyle = '#111111';           // the caterpillar is always black
         ctx.fill();
         ctx.stroke();
 
@@ -238,7 +238,7 @@
     }
 
     function newCaterpillar() {
-      // next rainbow color, starting over after violet
+      // next butterfly gets the next rainbow color, starting over after violet
       colorIndex = (colorIndex + 1) % rainbow.length;
       color = rainbow[colorIndex];
 
