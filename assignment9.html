@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 9 - Animation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f4f4f4;
+      margin: 20px;
+    }
+    canvas {
+      border: 3px solid #333;      /* the bounded area */
+      background: #ffffff;
+      cursor: crosshair;
+    }
+    #info { margin: 10px; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1>Assignment 9 - Bouncing Ball</h1>
+  <p>Click the ball to pop it. It will come back with a new color and head off at a random angle.</p>
+  <canvas id="myCanvas" width="600" height="400"></canvas>
+  <div id="info">Pops: <span id="pops">0</span></div>
+  <p><a href="assignments.html">Back to My Assignments</a></p>
+
+  <script>
+    // ---------- Setup ----------
+    const canvas = document.getElementById('myCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Ball properties
+    const radius = 20;
+    let x = 50;              // starting position
+    let y = 50;
+    let dx = 3;              // same x and y step = 45 degree diagonal start
+    let dy = 3;
+    let color = '#0095DD';
+    let ballVisible = true;
+
+    // Explosion pieces
+    let particles = [];
+    let pops = 0;
+
+    // ---------- Drawing ----------
+    function drawBall() {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.closePath();
+    }
+
+    function drawParticles() {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        ctx.globalAlpha = p.life;            // fade out as life drops
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.closePath();
+      }
+      ctx.globalAlpha = 1;                   // reset so the ball isn't faded
+    }
+
+    // ---------- Movement ----------
+    function moveBall() {
+      x += dx;
+      y += dy;
+
+      // Bounce off the left/right walls
+      if (x + radius > canvas.width) {
+        x = canvas.width - radius;           // keep it inside the box
+        dx = -dx;
+      } else if (x - radius < 0) {
+        x = radius;
+        dx = -dx;
+      }
+
+      // Bounce off the top/bottom walls
+      if (y + radius > canvas.height) {
+        y = canvas.height - radius;
+        dy = -dy;
+      } else if (y - radius < 0) {
+        y = radius;
+        dy = -dy;
+      }
+    }
+
+    function moveParticles() {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.15;                        // a little gravity
+        p.life -= 0.02;                      // fade over ~50 frames
+      }
+      // remove dead particles
+      particles = particles.filter(p => p.life > 0);
+
+      // once the explosion is finished, bring the ball back
+      if (!ballVisible && particles.length === 0) {
+        respawn();
+      }
+    }
+
+    // ---------- Click response ----------
+    function explode() {
+      ballVisible = false;
+      for (let i = 0; i < 40; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 5 + 1;
+        particles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: Math.random() * 4 + 2,
+          color: color,
+          life: 1
+        });
+      }
+    }
+
+    function respawn() {
+      // back to the center with a new color
+      x = canvas.width / 2;
+      y = canvas.height / 2;
+      color = randomColor();
+
+      // new random angle: use sin/cos so the speed stays the same
+      const speed = 4.25;
+      const angle = Math.random() * Math.PI * 2;
+      dx = Math.cos(angle) * speed;
+      dy = Math.sin(angle) * speed;
+
+      ballVisible = true;
+    }
+
+    function randomColor() {
+      const r = Math.floor(Math.random() * 200);
+      const g = Math.floor(Math.random() * 200);
+      const b = Math.floor(Math.random() * 200);
+      return 'rgb(' + r + ',' + g + ',' + b + ')';
+    }
+
+    // Convert a mouse event to canvas coordinates
+    function getMousePos(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) * (canvas.width / rect.width),
+        y: (event.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener('click', function (event) {
+      if (!ballVisible) return;              // ignore clicks mid-explosion
+      const mouse = getMousePos(event);
+
+      // distance from click to ball center (Pythagorean theorem)
+      const distX = mouse.x - x;
+      const distY = mouse.y - y;
+      const distance = Math.sqrt(distX * distX + distY * distY);
+
+      if (distance <= radius) {
+        pops++;
+        document.getElementById('pops').textContent = pops;
+        explode();
+      }
+    });
+
+    // Show a pointer cursor when hovering over the ball
+    canvas.addEventListener('mousemove', function (event) {
+      const mouse = getMousePos(event);
+      const distance = Math.hypot(mouse.x - x, mouse.y - y);
+      canvas.style.cursor = (ballVisible && distance <= radius) ? 'pointer' : 'crosshair';
+    });
+
+    // ---------- Timer-based animation loop ----------
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (ballVisible) {
+        moveBall();
+        drawBall();
+      }
+      moveParticles();
+      drawParticles();
+    }
+
+    setInterval(draw, 10);                   // run draw() every 10 ms
+  </script>
+</body>
+</html>
