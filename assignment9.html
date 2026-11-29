@@ -37,8 +37,10 @@
     let y = 50;
     let dx = 3;              // same x and y step = 45 degree diagonal start
     let dy = 3;
-    // Rainbow colors: red, orange, yellow, green, blue, indigo, violet
-    const rainbow = ['#FF0000', '#FF7F00', '#FFD700', '#00A000', '#0000FF', '#4B0082', '#8B00FF'];
+    const speed = Math.sqrt(dx * dx + dy * dy);   // keep this speed after every bounce
+
+    // Bright rainbow colors: red, orange, yellow, green, blue, indigo, violet
+    const rainbow = ['#FF1744', '#FF9100', '#FFEA00', '#00E676', '#2979FF', '#651FFF', '#D500F9'];
     let colorIndex = 0;
     let color = rainbow[colorIndex];
     let ballVisible = true;
@@ -52,7 +54,10 @@
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fillStyle = color;
+      ctx.shadowColor = color;               // glow so the color pops
+      ctx.shadowBlur = 20;
       ctx.fill();
+      ctx.shadowBlur = 0;                    // turn glow off for everything else
       ctx.closePath();
     }
 
@@ -70,26 +75,33 @@
     }
 
     // ---------- Movement ----------
+    // Pick a random angle between 20 and 70 degrees (never too flat or too steep)
+    // and split the speed into x and y parts with cos and sin.
+    function randomSpeeds() {
+      const angle = (20 + Math.random() * 50) * Math.PI / 180;
+      return { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed };
+    }
+
     function moveBall() {
       x += dx;
       y += dy;
 
-      // Bounce off the left/right walls
-      if (x + radius > canvas.width) {
-        x = canvas.width - radius;           // keep it inside the box
-        dx = -dx;
-      } else if (x - radius < 0) {
-        x = radius;
-        dx = -dx;
+      // Bounce off the left/right walls at a new random angle
+      if (x + radius > canvas.width || x - radius < 0) {
+        const hitRight = x + radius > canvas.width;
+        x = hitRight ? canvas.width - radius : radius;   // keep it inside the box
+        const s = randomSpeeds();
+        dx = hitRight ? -s.x : s.x;                      // head away from the wall
+        dy = (dy < 0 ? -1 : 1) * s.y;                    // keep going up or down
       }
 
-      // Bounce off the top/bottom walls
-      if (y + radius > canvas.height) {
-        y = canvas.height - radius;
-        dy = -dy;
-      } else if (y - radius < 0) {
-        y = radius;
-        dy = -dy;
+      // Bounce off the top/bottom walls at a new random angle
+      if (y + radius > canvas.height || y - radius < 0) {
+        const hitBottom = y + radius > canvas.height;
+        y = hitBottom ? canvas.height - radius : radius;
+        const s = randomSpeeds();
+        dy = hitBottom ? -s.y : s.y;                     // head away from the wall
+        dx = (dx < 0 ? -1 : 1) * s.x;                    // keep going left or right
       }
     }
 
@@ -134,11 +146,10 @@
       y = canvas.height / 2;
       color = nextRainbowColor();
 
-      // new random angle: use sin/cos so the speed stays the same
-      const speed = 4.25;
-      const angle = Math.random() * Math.PI * 2;
-      dx = Math.cos(angle) * speed;
-      dy = Math.sin(angle) * speed;
+      // new random angle in a random direction
+      const s = randomSpeeds();
+      dx = Math.random() < 0.5 ? s.x : -s.x;
+      dy = Math.random() < 0.5 ? s.y : -s.y;
 
       ballVisible = true;
     }
