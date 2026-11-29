@@ -21,7 +21,7 @@
 </head>
 <body>
   <h1>Assignment 9 - Bouncing Ball</h1>
-  <p>Click the ball to pop it. It will come back with a new color and head off at a random angle.</p>
+  <p>Click the ball to pop it. Each pop brings it back as the next color of the rainbow, heading off at a random angle.</p>
   <canvas id="myCanvas" width="600" height="400"></canvas>
   <div id="info">Pops: <span id="pops">0</span></div>
   <p><a href="assignments.html">Back to My Assignments</a></p>
@@ -37,7 +37,10 @@
     let y = 50;
     let dx = 3;              // same x and y step = 45 degree diagonal start
     let dy = 3;
-    let color = '#0095DD';
+    // Rainbow colors: red, orange, yellow, green, blue, indigo, violet
+    const rainbow = ['#FF0000', '#FF7F00', '#FFD700', '#00A000', '#0000FF', '#4B0082', '#8B00FF'];
+    let colorIndex = 0;
+    let color = rainbow[colorIndex];
     let ballVisible = true;
 
     // Explosion pieces
@@ -129,7 +132,7 @@
       // back to the center with a new color
       x = canvas.width / 2;
       y = canvas.height / 2;
-      color = randomColor();
+      color = nextRainbowColor();
 
       // new random angle: use sin/cos so the speed stays the same
       const speed = 4.25;
@@ -140,11 +143,10 @@
       ballVisible = true;
     }
 
-    function randomColor() {
-      const r = Math.floor(Math.random() * 200);
-      const g = Math.floor(Math.random() * 200);
-      const b = Math.floor(Math.random() * 200);
-      return 'rgb(' + r + ',' + g + ',' + b + ')';
+    // Move to the next rainbow color, starting over after violet
+    function nextRainbowColor() {
+      colorIndex = (colorIndex + 1) % rainbow.length;
+      return rainbow[colorIndex];
     }
 
     // Convert a mouse event to canvas coordinates
