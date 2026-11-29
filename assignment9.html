@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Assignment 9 - Animation</title>
+  <title>Wiggle to Wings</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -20,10 +20,10 @@
   </style>
 </head>
 <body>
-  <h1>Assignment 9 - Bouncing Ball</h1>
-  <p>Click the ball to pop it. Each pop brings it back as the next color of the rainbow, heading off at a random angle.</p>
+  <h1>Wiggle to Wings</h1>
+  <p>Click the caterpillar to turn it into a butterfly and watch it fly away. A new caterpillar appears in the next color of the rainbow.</p>
   <canvas id="myCanvas" width="600" height="400"></canvas>
-  <div id="info">Pops: <span id="pops">0</span></div>
+  <div id="info">Butterflies: <span id="count">0</span></div>
   <p><a href="assignments.html">Back to My Assignments</a></p>
 
   <script>
@@ -31,53 +31,79 @@
     const canvas = document.getElementById('myCanvas');
     const ctx = canvas.getContext('2d');
 
-    // Ball properties
-    const radius = 20;
-    let x = 50;              // starting position
-    let y = 50;
-    let dx = 3;              // same x and y step = 45 degree diagonal start
-    let dy = 3;
-    const speed = Math.sqrt(dx * dx + dy * dy);   // keep this speed after every bounce
-
     // Bright neon toy colors: red, orange, yellow, green, blue, indigo, violet
     const rainbow = ['#FF0000', '#FF6600', '#FFFF00', '#00FF00', '#0080FF', '#6A00FF', '#CC00FF'];
     let colorIndex = 0;
     let color = rainbow[colorIndex];
-    let ballVisible = true;
 
-    // Explosion pieces
-    let particles = [];
-    let pops = 0;
+    let frame = 0;               // counts frames; used for inching and flapping
+    let mode = 'caterpillar';    // 'caterpillar' or 'butterfly'
+    let count = 0;               // how many butterflies so far
 
-    // ---------- Drawing ----------
-    function drawBall() {
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.lineWidth = 2;                     // thin dark outline makes the colors pop
+    // Caterpillar properties
+    const radius = 30;           // how far the caterpillar reaches from its center
+    let x = 60;                  // starting position
+    let y = 60;
+    let dx = 2;                  // same x and y step = 45 degree diagonal start
+    let dy = 2;
+    const speed = Math.sqrt(dx * dx + dy * dy);   // keep this speed after every bounce
+
+    // Butterfly properties (used after a click)
+    let bx = 0, by = 0;          // butterfly position
+    let bScale = 0;              // grows from small to full size as it transforms
+    let sparkles = [];           // little bursts of color when it transforms
+
+    // ---------- Caterpillar ----------
+    function drawCaterpillar() {
+      // squeeze goes 0 -> 1 -> 0 over and over: the body bunches up, then stretches out
+      const squeeze = (Math.sin(frame * 0.1) + 1) / 2;
+      const length = 40 - 14 * squeeze;        // body length shrinks when it bunches up
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.atan2(dy, dx));          // point the head the way it is moving
       ctx.strokeStyle = '#222222';
-      ctx.stroke();
-      ctx.closePath();
-    }
+      ctx.lineWidth = 2;
 
-    function drawParticles() {
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        ctx.globalAlpha = p.life;            // fade out as life drops
+      // 5 segments from tail (i = 0) to head (i = 4)
+      for (let i = 0; i < 5; i++) {
+        const t = i / 4;
+        const sx = -length / 2 + t * length;
+        const sy = 3 * Math.sin(frame * 0.1 + i);          // small side-to-side wiggle
+        const r = (i === 4) ? 9 : 6 + i * 0.5;             // head is the biggest
+
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
         ctx.fill();
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = '#222222';
         ctx.stroke();
-        ctx.closePath();
+
+        if (i === 4) drawHead(sx, sy);
       }
-      ctx.globalAlpha = 1;                   // reset so the ball isn't faded
+      ctx.restore();
     }
 
-    // ---------- Movement ----------
+    function drawHead(hx, hy) {
+      // eyes
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.arc(hx + 3, hy + side * 4, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(hx + 4, hy + side * 4, 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#000000';
+        ctx.fill();
+      }
+      // antennae
+      ctx.beginPath();
+      ctx.moveTo(hx + 7, hy - 4);
+      ctx.lineTo(hx + 14, hy - 8);
+      ctx.moveTo(hx + 7, hy + 4);
+      ctx.lineTo(hx + 14, hy + 8);
+      ctx.stroke();
+    }
+
     // Pick a random angle between 20 and 70 degrees (never too flat or too steep)
     // and split the speed into x and y parts with cos and sin.
     function randomSpeeds() {
@@ -85,9 +111,11 @@
       return { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed };
     }
 
-    function moveBall() {
-      x += dx;
-      y += dy;
+    function moveCaterpillar() {
+      // inching: it only moves forward while its body is stretching out
+      const inch = 0.15 + Math.max(0, -Math.cos(frame * 0.1));
+      x += dx * inch;
+      y += dy * inch;
 
       // Bounce off the left/right walls at a new random angle
       if (x + radius > canvas.width || x - radius < 0) {
@@ -108,61 +136,123 @@
       }
     }
 
-    function moveParticles() {
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.15;                        // a little gravity
-        p.life -= 0.02;                      // fade over ~50 frames
-      }
-      // remove dead particles
-      particles = particles.filter(p => p.life > 0);
+    // ---------- Butterfly ----------
+    function drawButterfly() {
+      // flap: wings squeeze in and spread out using sin()
+      const flap = 0.35 + 0.65 * Math.abs(Math.sin(frame * 0.12));
 
-      // once the explosion is finished, bring the ball back
-      if (!ballVisible && particles.length === 0) {
-        respawn();
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.scale(bScale, bScale);                         // grows in during the transformation
+      ctx.strokeStyle = '#222222';
+      ctx.lineWidth = 2;
+
+      // Wings: draw the right side, then flip with scale(-1) for the left side
+      for (const side of [1, -1]) {
+        ctx.save();
+        ctx.scale(side * flap, 1);
+
+        ctx.beginPath();                                 // upper wing
+        ctx.ellipse(13, -8, 13, 10, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();                                 // lower wing
+        ctx.ellipse(10, 9, 9, 7, 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();                                 // white spot
+        ctx.arc(14, -9, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+
+        ctx.restore();
       }
+
+      ctx.beginPath();                                   // body
+      ctx.ellipse(0, 0, 3, 14, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#222222';
+      ctx.fill();
+
+      ctx.beginPath();                                   // antennae
+      ctx.moveTo(-1, -12);
+      ctx.quadraticCurveTo(-4, -22, -8, -24);
+      ctx.moveTo(1, -12);
+      ctx.quadraticCurveTo(4, -22, 8, -24);
+      ctx.stroke();
+
+      ctx.restore();
     }
 
-    // ---------- Click response ----------
-    function explode() {
-      ballVisible = false;
-      for (let i = 0; i < 40; i++) {
+    function moveButterfly() {
+      if (bScale < 1) bScale += 0.03;                    // finish growing first
+      by -= 1.0;                                         // fly upward...
+      bx += 2 * Math.sin(frame * 0.05);                  // ...fluttering side to side
+
+      // once it has flown out the top, a new caterpillar appears
+      if (by < -40) newCaterpillar();
+    }
+
+    // ---------- Sparkles for the transformation ----------
+    function makeSparkles() {
+      for (let i = 0; i < 30; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 5 + 1;
-        particles.push({
-          x: x,
-          y: y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          size: Math.random() * 4 + 2,
-          color: color,
+        const s = Math.random() * 4 + 1;
+        sparkles.push({
+          x: x, y: y,
+          vx: Math.cos(angle) * s,
+          vy: Math.sin(angle) * s,
+          size: Math.random() * 3 + 2,
+          color: rainbow[Math.floor(Math.random() * rainbow.length)],
           life: 1
         });
       }
     }
 
-    function respawn() {
-      // back to the center with a new color
-      x = canvas.width / 2;
-      y = canvas.height / 2;
-      color = nextRainbowColor();
+    function updateSparkles() {
+      for (const p of sparkles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.025;                                 // fade out
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      sparkles = sparkles.filter(p => p.life > 0);
+    }
 
-      // new random angle in a random direction
+    // ---------- Switching between caterpillar and butterfly ----------
+    function transform() {
+      mode = 'butterfly';
+      bx = x;
+      by = y;
+      bScale = 0.2;
+      makeSparkles();
+      count++;
+      document.getElementById('count').textContent = count;
+    }
+
+    function newCaterpillar() {
+      // next rainbow color, starting over after violet
+      colorIndex = (colorIndex + 1) % rainbow.length;
+      color = rainbow[colorIndex];
+
+      // start at a random spot inside the box, heading a random direction
+      x = radius + Math.random() * (canvas.width - 2 * radius);
+      y = radius + Math.random() * (canvas.height - 2 * radius);
       const s = randomSpeeds();
       dx = Math.random() < 0.5 ? s.x : -s.x;
       dy = Math.random() < 0.5 ? s.y : -s.y;
 
-      ballVisible = true;
+      mode = 'caterpillar';
     }
 
-    // Move to the next rainbow color, starting over after violet
-    function nextRainbowColor() {
-      colorIndex = (colorIndex + 1) % rainbow.length;
-      return rainbow[colorIndex];
-    }
-
+    // ---------- Mouse ----------
     // Convert a mouse event to canvas coordinates
     function getMousePos(event) {
       const rect = canvas.getBoundingClientRect();
@@ -172,39 +262,38 @@
       };
     }
 
-    canvas.addEventListener('click', function (event) {
-      if (!ballVisible) return;              // ignore clicks mid-explosion
-      const mouse = getMousePos(event);
-
-      // distance from click to ball center (Pythagorean theorem)
+    function isOverCaterpillar(mouse) {
+      // distance from the mouse to the caterpillar's center (Pythagorean theorem)
       const distX = mouse.x - x;
       const distY = mouse.y - y;
-      const distance = Math.sqrt(distX * distX + distY * distY);
+      return Math.sqrt(distX * distX + distY * distY) <= radius;
+    }
 
-      if (distance <= radius) {
-        pops++;
-        document.getElementById('pops').textContent = pops;
-        explode();
+    canvas.addEventListener('click', function (event) {
+      if (mode === 'caterpillar' && isOverCaterpillar(getMousePos(event))) {
+        transform();
       }
     });
 
-    // Show a pointer cursor when hovering over the ball
+    // Show a pointer cursor when hovering over the caterpillar
     canvas.addEventListener('mousemove', function (event) {
-      const mouse = getMousePos(event);
-      const distance = Math.hypot(mouse.x - x, mouse.y - y);
-      canvas.style.cursor = (ballVisible && distance <= radius) ? 'pointer' : 'crosshair';
+      const over = mode === 'caterpillar' && isOverCaterpillar(getMousePos(event));
+      canvas.style.cursor = over ? 'pointer' : 'crosshair';
     });
 
     // ---------- Timer-based animation loop ----------
     function draw() {
+      frame++;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      if (ballVisible) {
-        moveBall();
-        drawBall();
+      if (mode === 'caterpillar') {
+        moveCaterpillar();
+        drawCaterpillar();
+      } else {
+        moveButterfly();
+        if (mode === 'butterfly') drawButterfly();
       }
-      moveParticles();
-      drawParticles();
+      updateSparkles();
     }
 
     setInterval(draw, 10);                   // run draw() every 10 ms
