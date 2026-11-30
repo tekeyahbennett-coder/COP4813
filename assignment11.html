@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERAU MSSE Course Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise advising tool — clear status at a glance.
+   IDEA: air-traffic flight progress strips; each course is a strip, the degree is a 30-credit strip board.
+   PICTURE: the progress strip (10 cells x 3 credits) at the top, filled as courses are completed and planned.
+   COLOUR and TYPE: white strips on a neutral ground, one sky-blue accent, status colours only where meaning lives; IBM Plex Sans + Plex Mono for course codes.
+   LAYOUT: progress band first, then requirements (left) and the semester plan (right, sticky on wide screens). */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f7f5,#0f141a);--panel:light-dark(#ffffff,#171e27);--ink:light-dark(#15202b,#e8edf2);
+--muted:light-dark(#56616d,#9ba8b5);--line:light-dark(#dde2e7,#2a3440);--sky:light-dark(#1c5fb8,#78aefc);
+--done:light-dark(#1f7a4d,#4cc38a);--plan:light-dark(#1c5fb8,#78aefc);--avail:light-dark(#0b7268,#2fd0bb);
+--later:light-dark(#9a5a06,#f0b25a);--locked:light-dark(#8a94a0,#6b7785);--bad:light-dark(#b42318,#ff8a80);
+--soft:light-dark(#eef1f4,#1e2732)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--sky)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--panel);border-bottom:1px solid var(--line);padding-bottom:28px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 4px}
+h3{font-size:17px;margin:0}
+.sub{color:var(--muted);margin:0 0 22px;max-width:70ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end}
+.big{font-size:clamp(36px,6vw,52px);font-weight:700;line-height:1}
+.big small{font-size:17px;font-weight:500;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:14px 0 8px}
+.cell{height:46px;border:1px solid var(--line);border-radius:4px;background:var(--soft);position:relative}
+.cell.d{background:var(--done);border-color:var(--done)}
+.cell.p{background:repeating-linear-gradient(135deg,var(--plan) 0 6px,transparent 6px 11px);border-color:var(--plan)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.todo h3{margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:34px;padding:0 12px;border-radius:999px;font-size:14px;border:1px solid var(--line);background:var(--bg)}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.toolbar input[type=search]{flex:1 1 220px;min-height:44px;font-size:16px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.filters{display:grid;gap:8px;margin-bottom:22px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+.req-section{margin-bottom:34px}
+.req-section>p{color:var(--muted);margin:0 0 14px;max-width:70ch}
+.group{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px;background:var(--soft)}
+.ghead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.gnote{margin:8px 0 12px;font-size:15px;padding:10px 12px;border-left:3px solid var(--sky);background:var(--panel);border-radius:0 6px 6px 0}
+.dept{font-size:14px;color:var(--muted);margin:16px 0 8px;font-weight:600}
+.list{display:grid;gap:8px}
+.strip{display:grid;grid-template-columns:108px minmax(0,1fr) auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;transition:box-shadow .3s}
+.flag{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:600;padding:8px;color:#fff;background:var(--locked);line-height:1.2}
+.st-done .flag{background:var(--done)}.st-planned .flag{background:var(--plan)}.st-available .flag{background:var(--avail)}
+.st-later .flag{background:var(--later)}.st-todo .flag{background:var(--later)}
+.st-na{opacity:.6}.st-na .flag{background:repeating-linear-gradient(135deg,var(--locked) 0 6px,transparent 6px 11px);color:var(--ink)}
+.main{padding:10px 14px;border-right:1px dashed var(--line)}
+.line1{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.code{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:16px;white-space:nowrap}
+.title{font-weight:500}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted);margin-top:2px}
+.tag{color:var(--sky)}
+.rq{font-size:14px;margin:6px 0 0}
+.rq b{font-weight:600;color:var(--muted)}
+.r{font-family:"IBM Plex Mono",monospace;font-size:13px;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.r.met{background:color-mix(in srgb,var(--done) 18%,transparent);color:var(--done)}
+.r.pl{background:color-mix(in srgb,var(--plan) 18%,transparent);color:var(--plan)}
+.r.un{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.op{font-size:12px;font-weight:700;color:var(--muted);margin:0 3px}
+.note{font-size:14px;margin:6px 0 0;color:var(--muted)}
+.warn{font-size:14px;margin:6px 0 0;color:var(--bad);font-weight:500}
+.extra{font-size:14px;margin:6px 0 0;color:var(--later)}
+.act{display:flex;flex-direction:column;gap:6px;padding:10px;justify-content:center;width:190px}
+.act label{display:flex;gap:8px;align-items:center;min-height:36px;font-size:14px;cursor:pointer}
+.act input[type=checkbox]{width:20px;height:20px;accent-color:var(--done)}
+.act select{font-size:14px;width:100%}
+.act .info{min-height:36px;font-size:14px}
+.flash{box-shadow:0 0 0 3px var(--sky)}
+aside{position:sticky;top:16px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.switch{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:12px 0;cursor:pointer}
+.switch input{width:20px;height:20px;margin-top:2px;accent-color:var(--sky)}
+.term{border-top:1px solid var(--line);padding:10px 0}
+.term:first-of-type{border-top:0}
+.thead{display:flex;justify-content:space-between;font-weight:600}
+.thead span{color:var(--muted);font-weight:500;font-size:14px;white-space:nowrap}
+.pitem{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;padding:4px 0}
+.pitem .x{min-height:32px;min-width:32px;padding:0;font-size:16px}
+.pitem.bad .code{color:var(--bad)}
+.empty{font-size:14px;color:var(--muted);margin:2px 0}
+.msg{font-size:14px;margin:8px 0 0;color:var(--muted)}
+textarea{width:100%;min-height:140px;font:13px/1.4 "IBM Plex Mono",monospace;margin-top:8px;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg);color:var(--ink)}
+.help{display:none}.help.open{display:block}
+.help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:8px 0 0;font-size:14px}
+.help dt{font-weight:600}.help dd{margin:0;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:rgb(0 0 0 / .45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal{background:var(--panel);border-radius:12px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:22px;border:1px solid var(--line)}
+.modal h2{font-size:24px}
+.modal dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:16px 0}
+.modal dt{font-weight:600;color:var(--muted);font-size:14px}.modal dd{margin:0}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}aside{position:static}.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.strip{grid-template-columns:minmax(0,1fr)}.flag{justify-content:flex-start}.main{border-right:0;border-bottom:1px dashed var(--line)}.act{width:auto;flex-direction:row;flex-wrap:wrap}.act select{flex:1 1 160px;width:auto}.cell{height:34px}.modal dl{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.strip{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <h1>Embry-Riddle M.S. in Software Engineering — Course Advisor</h1>
+    <p class="sub">Daytona Beach campus, current ERAU catalog. Check off what you have completed, see which courses you can take, and build a semester-by-semester plan to 30 credits.</p>
+    <div class="hero">
+      <div>
+        <div class="big" id="credit-total">0 <small>of 30 credits</small></div>
+        <div class="board" id="board" aria-label="Degree progress, 3 credits per cell"></div>
+        <div class="legend"><span><i style="background:var(--done)"></i>Completed</span><span><i style="background:var(--plan)"></i>Planned</span><span><i style="background:var(--soft);border:1px solid var(--line)"></i>Still needed</span></div>
+      </div>
+      <div class="todo">
+        <h3>Still needed</h3>
+        <div class="chips" id="remaining"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div class="filters">
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search by course code or title (e.g. SFTW 610, security)" aria-label="Search courses">
+        <button id="help-btn" aria-expanded="false" aria-controls="help">How it works</button>
+        <button id="reset-btn">Reset everything</button>
+      </div>
+      <div class="card help" id="help">
+        <h3>How the advisor reads the rules</h3>
+        <div id="help-body"></div>
+      </div>
+      <div class="chips" id="status-filters" aria-label="Filter by status"></div>
+      <div class="chips" id="tag-filters" aria-label="Filter by topic"></div>
+    </div>
+
+    <div class="layout">
+      <div id="requirements"></div>
+      <aside>
+        <div class="card">
+          <h2>My semester plan</h2>
+          <div class="row" style="margin-top:10px">
+            <label for="start-term" style="font-size:14px">First semester</label>
+            <select id="start-term"></select>
+          </div>
+          <label class="switch"><input type="checkbox" id="seq-toggle"><span>Follow the catalog's suggested course order (treated like prerequisites)</span></label>
+          <div class="row">
+            <button id="autofill-btn">Auto-fill required courses</button>
+            <button id="clear-btn">Clear plan</button>
+            <button id="copy-btn">Copy plan</button>
+          </div>
+          <p class="msg" id="plan-msg" aria-live="polite"></p>
+          <div id="plan"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <p><a href="assignments.html">Back to My Assignments</a></p>
+      <p>Unofficial planning tool. Requirements come from the ERAU catalog (<a href="https://catalog.erau.edu/programs/graduate/masters/software-engineering/">M.S. in Software Engineering</a>, <a href="https://catalog.erau.edu/admissions/program-criteria/">program admission criteria</a>, and the graduate course listings). The catalog does not say which semesters each course runs, so check the class schedule and confirm your plan with the MSSE Program Coordinator.</p>
+    </footer>
+  </div>
+</main>
+
+<!-- ===================== JSON DATA ===================== -->
+<script id="advisor-data" type="application/json">
+{
+  "program": {
+    "name": "M.S. in Software Engineering (MSSE)",
+    "school": "Embry-Riddle Aeronautical University — Daytona Beach",
+    "catalogUrl": "https://catalog.erau.edu/programs/graduate/masters/software-engineering/",
+    "courseListUrl": "https://catalog.erau.edu/courses/graduate/{dept}/",
+    "totalCredits": 30
+  },
+  "settings": {
+    "termCycle": ["Spring", "Summer", "Fall"],
+    "startTerms": ["Fall 2027", "Spring 2028", "Fall 2028", "Spring 2029"],
+    "startNote": "MSSE students start in fall or spring only; summer start is not offered.",
+    "termCount": 7,
+    "maxCredits": 9,
+    "summerMaxCredits": 6
+  },
+  "departments": {
+    "SFTW": "Software Engineering (SFTW)",
+    "CPSC": "Computer Science (CPSC)",
+    "CESC": "Computer Engineering (CESC)",
+    "SYSE": "Systems Engineering (SYSE)"
+  },
+  "tags": {
+    "process": "Process & management",
+    "safety": "Safety-critical",
+    "security": "Security",
+    "data": "Data, AI & algorithms",
+    "systems": "Systems & networks"
+  },
+  "programPrereq": { "all": ["BG-DM", "BG-DSA", { "any": ["BG-OS", "BG-ARCH"] }, "BG-PROG"] },
+  "statusLegend": [
+    { "key": "done", "label": "Completed", "text": "You checked this course as completed." },
+    { "key": "planned", "label": "Planned", "text": "Placed in a semester of your plan. A red code in the plan means a rule is no longer met." },
+    { "key": "available", "label": "Available now", "text": "Every requirement is already completed, so you could register for it." },
+    { "key": "later", "label": "Plannable later", "text": "Requirements will be met by courses already in your plan; choose a later semester." },
+    { "key": "locked", "label": "Locked", "text": "Something is missing. Red codes show what is still needed; green is completed, blue is planned." },
+    { "key": "na", "label": "Not needed", "text": "You chose a different option in a pick-one group, so this course is disabled." },
+    { "key": "todo", "label": "Not yet", "text": "An admission background area you have not checked yet." }
+  ],
+  "sections": [
+    { "id": "background", "title": "Admission background",
+      "description": "ERAU expects MSSE students to arrive with these four areas. Applicants missing one may be asked to take undergraduate prerequisite courses first. Every graduate course stays locked until all four areas are checked.",
+      "items": ["BG-DM", "BG-DSA", "grp:compSystems", "BG-PROG"] },
+    { "id": "core", "title": "Core requirements (18 credits)",
+      "description": "All six courses are required for both the capstone and the thesis option.",
+      "items": ["SFTW 530", "CPSC 532", "SFTW 525", "SFTW 510", "SFTW 610", "SFTW 650"] },
+    { "id": "path", "title": "Capstone or thesis",
+      "description": "Choose one way to finish the degree.",
+      "items": ["grp:path"] },
+    { "id": "electives", "title": "Electives",
+      "description": "500–600 level courses in CESC, CPSC, SFTW or SYSE.",
+      "items": ["grp:electives"] }
+  ],
+  "groups": {
+    "compSystems": {
+      "title": "Computing systems (either one)",
+      "exclusive": false,
+      "options": [["BG-OS"], ["BG-ARCH"]],
+      "note": "ERAU lists computing systems background such as operating systems or computer architecture. Either one satisfies this area; you do not need both."
+    },
+    "path": {
+      "title": "Pick one: Capstone (Option I) or Thesis (Option II)",
+      "exclusive": true,
+      "options": [["SFTW 690"], ["SFTW 692"], ["SFTW 700-1", "SFTW 700-2"]],
+      "paths": { "capstone": ["SFTW 690", "SFTW 692"], "thesis": ["SFTW 700-1", "SFTW 700-2"] },
+      "note": "Option I: take SFTW 690 OR SFTW 692 (3 credits) plus 9 elective credits. Option II: take SFTW 700 Graduate Thesis (6 credits, split 3 + 3 over two semesters) plus 6 elective credits. Choosing one disables the others, and your choice changes how many elective credits you need."
+    },
+    "electives": {
+      "title": "Elective credits",
+      "type": "credits",
+      "requiredBy": { "capstone": 9, "thesis": 6, "default": 9 },
+      "options": [["SFTW 500"], ["SFTW 520"], ["SFTW 555"], ["SFTW 591"],
+                  ["CPSC 525"], ["CPSC 527"], ["CPSC 528"], ["CPSC 529"], ["CPSC 538"], ["CPSC 555"], ["CPSC 600"],
+                  ["CESC 500"], ["CESC 510"], ["CESC 526"], ["CESC 527"], ["CESC 528"], ["CESC 530"], ["CESC 600"],
+                  ["SYSE 500"], ["SYSE 505"], ["SYSE 530"], ["SYSE 560"], ["SYSE 610"], ["SYSE 625"], ["SYSE 660"]],
+      "note": "Capstone path needs 9 elective credits; thesis path needs 6. DSCI and HFCT courses can count only with Program Coordinator approval, and special topics, internships and research courses are arranged with the coordinator, so they are not listed here."
+    }
+  },
+  "courses": {
+    "BG-DM":   { "code": "Discrete math", "title": "Discrete mathematics", "kind": "background", "notes": ["Listed by ERAU as required background knowledge."] },
+    "BG-DSA":  { "code": "Data structures", "title": "Data structures and algorithms", "kind": "background", "notes": ["Listed by ERAU as required background knowledge."] },
+    "BG-OS":   { "code": "Operating systems", "title": "Operating systems course", "kind": "background", "notes": ["Counts toward the computing systems area."] },
+    "BG-ARCH": { "code": "Architecture", "title": "Computer architecture course", "kind": "background", "notes": ["Counts toward the computing systems area."] },
+    "BG-PROG": { "code": "Programming", "title": "Programming in a high-level language", "kind": "background", "notes": ["Listed by ERAU as required background knowledge."] },
+
+    "SFTW 530": { "title": "Software Requirements Engineering", "credits": 3, "dept": "SFTW", "kind": "grad", "tags": ["process"],
+                  "notes": ["Suggested for your first semester, alongside CPSC 532."] },
+    "CPSC 532": { "title": "Software Security Assessment", "credits": 3, "dept": "CPSC", "kind": "grad", "tags": ["security"],
+                  "notes": ["Suggested for your first semester, alongside SFTW 530."] },
+    "SFTW 525": { "title": "Software Quality Engineering and Assurance", "credits": 3, "dept": "SFTW", "kind": "grad", "tags": ["process", "safety"],
+                  "advised": "SFTW 530",
+                  "notes": ["Suggested for the second semester.", "Similar ground to elective SYSE 625 System Quality Assurance; compare them before taking both."] },
+    "SFTW 510": { "title": "Software Project Management", "credits": 3, "dept": "SFTW", "kind": "grad", "tags": ["process"],
+                  "advised": "SFTW 530",
+                  "notes": ["Suggested for the second semester.", "Similar ground to elective CESC 500 Engineering Project Management; compare them before taking both."] },
+    "SFTW 610": { "title": "Software Systems Architecture and Design", "credits": 3, "dept": "SFTW", "kind": "grad", "tags": ["process"],
+                  "advised": { "all": ["SFTW 530", { "any": ["SFTW 510", "SFTW 525"] }] },
+                  "notes": ["Suggested for the start of the second year."] },
+    "SFTW 650": { "title": "Current Trends in Software Engineering", "credits": 3, "dept": "SFTW", "kind": "grad", "tags": ["process"],
+                  "advised": "SFTW 610",
+                  "notes": ["Suggested for your final semester."] },
+
+    "SFTW 690": { "title": "Graduate Research Project", "credits": 3, "dept": "SFTW", "kind": "grad",
+                  "advised": "SFTW 610",
+                  "notes": ["Capstone option. You need a faculty research-project advisor's agreement and an approved research area before you register.", "Choose this OR SFTW 692, not both."] },
+    "SFTW 692": { "title": "Software Engineering Practicum", "credits": 3, "dept": "SFTW", "kind": "grad",
+                  "advised": "SFTW 610",
+                  "notes": ["Capstone practicum that builds on the core courses.", "Choose this OR SFTW 690, not both."] },
+    "SFTW 700-1": { "code": "SFTW 700", "title": "Graduate Thesis (first 3 credits)", "credits": 3, "dept": "SFTW", "kind": "grad",
+                  "advised": { "all": ["SFTW 530", "CPSC 532"] },
+                  "notes": ["Thesis path. The suggested plan starts the thesis at the beginning of the second year."] },
+    "SFTW 700-2": { "code": "SFTW 700", "title": "Graduate Thesis (final 3 credits)", "credits": 3, "dept": "SFTW", "kind": "grad",
+                  "advised": "SFTW 700-1",
+                  "notes": ["Second half of the 6 thesis credits, usually in your final semester."] },
+
+    "SFTW 500": { "title": "Software Engineering Discipline", "credits": 3, "dept": "SFTW", "kind": "grad", "tags": ["process"],
+                  "notes": ["Required before SFTW 555."] },
+    "SFTW 520": { "title": "Formal Methods for Software Engineering", "credits": 3, "dept": "SFTW", "kind": "grad", "tags": ["safety"] },
+    "SFTW 555": { "title": "Object-Oriented Software Construction", "credits": 3, "dept": "SFTW", "kind": "grad", "tags": ["process"],
+                  "prereq": "SFTW 500",
+                  "notes": ["Catalog prerequisite: SFTW 500. Both courses count as electives, so plan them in order."] },
+    "SFTW 591": { "title": "Graduate Seminar", "credits": 3, "dept": "SFTW", "kind": "grad", "tags": ["process"] },
+
+    "CPSC 525": { "title": "Current Topics in Cybersecurity", "credits": 3, "dept": "CPSC", "kind": "grad", "tags": ["security"] },
+    "CPSC 527": { "title": "System Exploitation and Penetration Testing", "credits": 3, "dept": "CPSC", "kind": "grad", "tags": ["security"] },
+    "CPSC 528": { "title": "Multi-Agent Systems", "credits": 3, "dept": "CPSC", "kind": "grad", "tags": ["data"] },
+    "CPSC 529": { "title": "Computer Security", "credits": 3, "dept": "CPSC", "kind": "grad", "tags": ["security"] },
+    "CPSC 538": { "title": "Applied Cryptography", "credits": 3, "dept": "CPSC", "kind": "grad", "tags": ["security"] },
+    "CPSC 555": { "title": "Artificial Intelligence", "credits": 3, "dept": "CPSC", "kind": "grad", "tags": ["data"] },
+    "CPSC 600": { "title": "Advanced Algorithms", "credits": 3, "dept": "CPSC", "kind": "grad", "tags": ["data"] },
+
+    "CESC 500": { "title": "Engineering Project Management", "credits": 3, "dept": "CESC", "kind": "grad", "tags": ["process"],
+                  "notes": ["Similar ground to core SFTW 510; compare them before taking both."] },
+    "CESC 510": { "title": "Digital Signal Processing", "credits": 3, "dept": "CESC", "kind": "grad", "tags": ["data"] },
+    "CESC 526": { "title": "Sensor Data Fusion", "credits": 3, "dept": "CESC", "kind": "grad", "tags": ["data", "systems"] },
+    "CESC 527": { "title": "Mobile Sensor Networks", "credits": 3, "dept": "CESC", "kind": "grad", "tags": ["systems"] },
+    "CESC 528": { "title": "Networks", "credits": 3, "dept": "CESC", "kind": "grad", "tags": ["systems"] },
+    "CESC 530": { "title": "Image Processing and Machine Vision", "credits": 3, "dept": "CESC", "kind": "grad", "tags": ["data"] },
+    "CESC 600": { "title": "Computer System Safety", "credits": 3, "dept": "CESC", "kind": "grad", "tags": ["safety"],
+                  "notes": ["Pairs well with SYSE 505 for safety-critical software work."] },
+
+    "SYSE 500": { "title": "Fundamentals of Systems Engineering", "credits": 3, "dept": "SYSE", "kind": "grad", "tags": ["systems"] },
+    "SYSE 505": { "title": "System Safety and Certification", "credits": 3, "dept": "SYSE", "kind": "grad", "tags": ["safety", "systems"],
+                  "notes": ["Pairs well with CESC 600 for safety-critical software work."] },
+    "SYSE 530": { "title": "System Requirements Analysis and Modeling", "credits": 3, "dept": "SYSE", "kind": "grad", "tags": ["systems"],
+                  "notes": ["Systems-level counterpart to core SFTW 530; expect some overlap."] },
+    "SYSE 560": { "title": "Introduction to Systems Engineering Management", "credits": 3, "dept": "SYSE", "kind": "grad", "tags": ["process", "systems"] },
+    "SYSE 610": { "title": "System Architecture Design and Modeling", "credits": 3, "dept": "SYSE", "kind": "grad", "tags": ["systems"],
+                  "notes": ["Systems-level counterpart to core SFTW 610; expect some overlap."] },
+    "SYSE 625": { "title": "System Quality Assurance", "credits": 3, "dept": "SYSE", "kind": "grad", "tags": ["systems"],
+                  "notes": ["Similar ground to core SFTW 525; compare them before taking both."] },
+    "SYSE 660": { "title": "Organizational Systems Management", "credits": 3, "dept": "SYSE", "kind": "grad", "tags": ["process"] }
+  }
+}
+</script>
+
+<!-- ===================== APPLICATION ===================== -->
+<script>
+{
+'use strict';
+const DATA = JSON.parse(document.getElementById('advisor-data').textContent);
+const C = DATA.courses, G = DATA.groups, KEY = 'erau-msse-advisor-v1';
+const $ = s => document.querySelector(s);
+const uniq = a => [...new Set(a)];
+const disp = code => C[code].code || code;
+const slug = code => 'c-' + code.replace(/[^A-Za-z0-9]/g, '');
+const courseGroup = {};
+for (const [gid, g] of Object.entries(G)) for (const opt of g.options) for (const c of opt) courseGroup[c] = gid;
+const coreCodes = DATA.sections.find(s => s.id === 'core').items;
+const electiveCodes = uniq(G.electives.options.flat());
+
+/* ---------- state ---------- */
+function load() {
+  const d = { completed: new Set(), plan: {}, start: DATA.settings.startTerms[0], sequence: true };
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s) {
+      d.completed = new Set((s.completed || []).filter(c => C[c]));
+      for (const [k, v] of Object.entries(s.plan || {})) if (C[k] && Number.isInteger(v) && v >= 0 && v < DATA.settings.termCount) d.plan[k] = v;
+      if (DATA.settings.startTerms.includes(s.start)) d.start = s.start;
+      if (typeof s.sequence === 'boolean') d.sequence = s.sequence;
+    }
+  } catch (e) {}
+  return d;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ completed: [...state.completed], plan: state.plan, start: state.start, sequence: state.sequence })); } catch (e) {}
+}
+const state = load();
+const ui = { status: 'all', tag: 'all', search: '' };
+let TERMS = [];
+function buildTerms() {
+  const [season, year] = state.start.split(' ');
+  const cycle = DATA.settings.termCycle;
+  let i = cycle.indexOf(season), y = +year;
+  TERMS = [];
+  for (let n = 0; n < DATA.settings.termCount; n++) {
+    TERMS.push({ name: cycle[i] + ' ' + y, season: cycle[i] });
+    if (++i === cycle.length) { i = 0; y++; }
+  }
+}
+
+/* ---------- rule engine ---------- */
+function evalExpr(e, set) {
+  if (!e) return true;
+  if (typeof e === 'string') return set.has(e);
+  if (e.all) return e.all.every(x => evalExpr(x, set));
+  if (e.any) return e.any.some(x => evalExpr(x, set));
+  return true;
+}
+function exprCodes(e) {
+  if (!e) return [];
+  if (typeof e === 'string') return [e];
+  return (e.all || e.any).flatMap(exprCodes);
+}
+const isTaken = c => state.completed.has(c) || state.plan[c] != null;
+function setBefore(t, exclude) {
+  const s = new Set(state.completed);
+  for (const [k, v] of Object.entries(state.plan)) if (v < t) s.add(k);
+  s.delete(exclude);
+  return s;
+}
+function fullPrereq(code) {
+  const c = C[code], parts = [];
+  if (c.kind === 'grad') parts.push(DATA.programPrereq);
+  if (c.prereq) parts.push(c.prereq);
+  if (state.sequence && c.advised) parts.push(c.advised);
+  return parts.length ? { all: parts } : null;
+}
+function groupBlock(code) {
+  const gid = courseGroup[code], g = G[gid];
+  if (!g || !g.exclusive) return null;
+  const chosen = uniq(g.options.flat()).filter(c => c !== code && isTaken(c));
+  if (!chosen.length) return null;
+  const allowed = g.options.filter(opt => chosen.every(c => opt.includes(c)));
+  return allowed.some(opt => opt.includes(code)) ? null : chosen;
+}
+function termProblems(code, t) {
+  const c = C[code], r = [], before = setBefore(t, code);
+  if (c.offered && !c.offered.includes(TERMS[t].season)) r.push('not offered in ' + TERMS[t].season);
+  if (c.kind === 'grad' && !evalExpr(DATA.programPrereq, state.completed)) r.push('admission background not complete');
+  if (!evalExpr(c.prereq, before)) r.push('catalog prerequisite not done before this semester');
+  if (state.sequence && !evalExpr(c.advised, before)) r.push('earlier courses in the suggested order are not done first');
+  return r;
+}
+const validTerms = code => TERMS.map((_, i) => i).filter(i => !termProblems(code, i).length);
+function currentPath() {
+  for (const [p, codes] of Object.entries(G.path.paths)) if (codes.some(isTaken)) return p;
+  return null;
+}
+const electivesNeeded = () => G.electives.requiredBy[currentPath() || 'default'];
+const sumCredits = codes => codes.reduce((n, c) => n + (C[c].credits || 0), 0);
+function status(code) {
+  const c = C[code];
+  if (state.completed.has(code)) return { key: 'done' };
+  if (c.kind === 'background') return { key: 'todo' };
+  if (state.plan[code] != null) return { key: 'planned', term: state.plan[code], problems: termProblems(code, state.plan[code]) };
+  const blk = groupBlock(code);
+  if (blk) return { key: 'na', by: blk };
+  if (evalExpr(fullPrereq(code), state.completed)) return { key: 'available' };
+  const vt = validTerms(code);
+  return vt.length ? { key: 'later', first: vt[0] } : { key: 'locked' };
+}
+function isExtraElective(code) {
+  if (!electiveCodes.includes(code) || isTaken(code)) return false;
+  return sumCredits(electiveCodes.filter(isTaken)) >= electivesNeeded();
+}
+
+/* ---------- helpers for building elements ---------- */
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null) n.append(k);
+  return n;
+}
+function exprNode(e, top = true) {
+  if (typeof e === 'string') {
+    const cls = state.completed.has(e) ? 'met' : state.plan[e] != null ? 'pl' : 'un';
+    return el('span', { class: 'r ' + cls, title: cls === 'met' ? 'Completed' : cls === 'pl' ? 'Planned' : 'Still needed', text: disp(e) });
+  }
+  const key = e.all ? 'all' : 'any', frag = el('span');
+  if (!top) frag.append('(');
+  e[key].forEach((x, i) => {
+    if (i) frag.append(el('span', { class: 'op', text: key === 'all' ? 'AND' : 'OR' }));
+    frag.append(exprNode(x, false));
+  });
+  if (!top) frag.append(')');
+  return frag;
+}
+const rqLine = (label, e) => el('p', { class: 'rq' }, el('b', { text: label + ': ' }), exprNode(e));
+const legendLabel = key => DATA.statusLegend.find(s => s.key === key).label;
+
+function matches(code, st) {
+  const c = C[code], q = ui.search.trim().toLowerCase();
+  if (q && !(disp(code) + ' ' + c.title).toLowerCase().includes(q)) return false;
+  if (ui.status !== 'all' && st.key !== ui.status) return false;
+  if (ui.tag !== 'all' && !(c.tags || []).includes(ui.tag)) return false;
+  return true;
+}
+
+/* ---------- dynamically generated course strip ---------- */
+function createCard(code) {
+  const c = C[code], st = status(code);
+  if (!matches(code, st)) return null;
+  const card = el('article', { class: 'strip st-' + st.key, id: slug(code) });
+  card.append(el('div', { class: 'flag' }, st.key === 'planned' ? TERMS[st.term].name : legendLabel(st.key)));
+
+  const main = el('div', { class: 'main' });
+  main.append(el('div', { class: 'line1' }, el('span', { class: 'code', text: disp(code) }), el('span', { class: 'title', text: c.title })));
+  const meta = el('div', { class: 'meta' });
+  if (c.credits) meta.append(el('span', { text: c.credits + ' credits' }));
+  (c.tags || []).forEach(t => meta.append(el('span', { class: 'tag', text: DATA.tags[t] })));
+  if (meta.childNodes.length) main.append(meta);
+  if (c.kind === 'grad' && !state.completed.has(code) && !evalExpr(DATA.programPrereq, state.completed))
+    main.append(el('p', { class: 'rq' }, el('b', { text: 'Background: ' }), el('span', { class: 'r un', text: 'not complete' })));
+  if (c.prereq) main.append(rqLine('Catalog prerequisite', c.prereq));
+  if (c.advised && state.sequence) main.append(rqLine('Suggested order', c.advised));
+  if (st.key === 'na') main.append(el('p', { class: 'note', text: 'Not needed: you chose ' + st.by.map(disp).join(' + ') + ' in this group.' }));
+  if (st.key === 'later') main.append(el('p', { class: 'note', text: 'Earliest possible semester with your plan: ' + TERMS[st.first].name + '.' }));
+  if (st.key === 'planned' && st.problems.length) main.append(el('p', { class: 'warn', text: 'Check this semester: ' + st.problems.join('; ') + '.' }));
+  if (isExtraElective(code)) main.append(el('p', { class: 'extra', text: 'Your elective credits are already covered, so this would be an extra course.' }));
+  if (c.notes && c.notes.length) main.append(el('p', { class: 'note', text: 'Note: ' + c.notes[0] }));
+  card.append(main);
+
+  const act = el('div', { class: 'act' });
+  const cb = el('input', { type: 'checkbox', id: slug(code) + '-done' });
+  cb.checked = state.completed.has(code);
+  cb.disabled = st.key === 'na';
+  cb.addEventListener('change', () => {
+    if (cb.checked) { state.completed.add(code); delete state.plan[code]; } else state.completed.delete(code);
+    commit();
+  });
+  act.append(el('label', { for: cb.id }, cb, c.kind === 'background' ? 'I have this' : 'Completed'));
+
+  if (c.kind === 'grad' && st.key !== 'done' && st.key !== 'na') {
+    const sel = el('select', { 'aria-label': 'Plan ' + disp(code) });
+    const terms = validTerms(code);
+    if (st.key === 'planned' && !terms.includes(st.term)) terms.unshift(st.term);
+    sel.append(el('option', { value: '', text: st.key === 'planned' ? 'Remove from plan' : terms.length ? 'Add to plan…' : 'No semester open yet' }));
+    for (const t of terms) {
+      const o = el('option', { value: String(t), text: TERMS[t].name });
+      if (st.term === t) o.selected = true;
+      sel.append(o);
+    }
+    sel.disabled = !terms.length;
+    sel.addEventListener('change', () => {
+      if (sel.value === '') delete state.plan[code]; else state.plan[code] = +sel.value;
+      commit();
+    });
+    act.append(sel);
+  }
+  const info = el('button', { class: 'info', type: 'button', text: 'Details' });
+  info.addEventListener('click', () => openInfo(code));
+  act.append(info);
+  card.append(act);
+  return card;
+}
+
+/* ---------- dynamically generated requirement groups ---------- */
+function groupBadge(gid) {
+  const g = G[gid];
+  if (g.type === 'credits') {
+    const need = electivesNeeded(), done = sumCredits(electiveCodes.filter(c => state.completed.has(c))), all = sumCredits(electiveCodes.filter(isTaken));
+    return [Math.min(all, need) + ' of ' + need + ' credits', all >= need ? 'var(--done)' : 'var(--later)', done];
+  }
+  const full = set => g.options.some(opt => opt.every(c => set.has(c)));
+  if (full(state.completed)) return ['Done', 'var(--done)'];
+  if (full(new Set([...state.completed, ...Object.keys(state.plan)]))) return ['Planned', 'var(--plan)'];
+  return [g.exclusive ? 'Choose one' : 'Needs one', 'var(--later)'];
+}
+function createGroup(gid) {
+  const g = G[gid], [label, color] = groupBadge(gid);
+  const box = el('section', { class: 'group', id: 'g-' + gid });
+  box.append(el('div', { class: 'ghead' }, el('h3', { text: g.title }), el('span', { class: 'badge', style: 'color:' + color, text: label })));
+  box.append(el('p', { class: 'gnote', text: g.note }));
+  const codes = uniq(g.options.flat());
+  let shown = 0;
+  if (g.type === 'credits') {
+    for (const dept of Object.keys(DATA.departments)) {
+      const cards = codes.filter(c => C[c].dept === dept).map(createCard).filter(Boolean);
+      if (!cards.length) continue;
+      shown += cards.length;
+      box.append(el('div', { class: 'dept', text: DATA.departments[dept] }), el('div', { class: 'list' }, cards));
+    }
+  } else {
+    const cards = codes.map(createCard).filter(Boolean);
+    shown = cards.length;
+    box.append(el('div', { class: 'list' }, cards));
+  }
+  return shown ? box : null;
+}
+function renderRequirements() {
+  const root = $('#requirements');
+  root.replaceChildren();
+  for (const sec of DATA.sections) {
+    const s = el('section', { class: 'req-section', id: 's-' + sec.id }, el('h2', { text: sec.title }), el('p', { text: sec.description }));
+    let list = null, shown = 0;
+    for (const item of sec.items) {
+      if (item.startsWith('grp:')) { const box = createGroup(item.slice(4)); if (box) { s.append(box); shown++; list = null; } continue; }
+      const card = createCard(item);
+      if (!card) continue;
+      if (!list) { list = el('div', { class: 'list' }); s.append(list); }
+      list.append(card); shown++;
+    }
+    if (!shown) s.append(el('p', { class: 'empty', text: 'No courses in this section match the current filters.' }));
+    root.append(s);
+  }
+}
+
+/* ---------- progress summary ---------- */
+function creditTotals() {
+  const path = currentPath(), need = electivesNeeded();
+  const pathCodes = path ? G.path.paths[path] : [];
+  const req = [...coreCodes, ...pathCodes];
+  const done = sumCredits(req.filter(c => state.completed.has(c)));
+  const planned = sumCredits(req.filter(c => state.plan[c] != null));
+  const eDone = Math.min(need, sumCredits(electiveCodes.filter(c => state.completed.has(c))));
+  const eAll = Math.min(need, sumCredits(electiveCodes.filter(isTaken)));
+  return { done: done + eDone, planned: planned + (eAll - eDone) };
+}
+function jumpTo(id) {
+  const n = document.getElementById(id);
+  if (!n) return;
+  n.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  n.classList.add('flash');
+  setTimeout(() => n.classList.remove('flash'), 1600);
+}
+function renderSummary() {
+  const total = DATA.program.totalCredits, t = creditTotals();
+  $('#credit-total').replaceChildren(String(t.done), el('small', { text: ' of ' + total + ' credits completed' + (t.planned ? ' · ' + t.planned + ' planned' : '') }));
+  const board = $('#board');
+  board.replaceChildren();
+  for (let i = 0; i < total / 3; i++) board.append(el('div', { class: 'cell' + (i < t.done / 3 ? ' d' : i < (t.done + t.planned) / 3 ? ' p' : '') }));
+
+  const rem = $('#remaining');
+  rem.replaceChildren();
+  const chip = (text, target) => {
+    const b = el('button', { class: 'chip', type: 'button', text });
+    b.addEventListener('click', () => { ui.search = ''; ui.status = 'all'; ui.tag = 'all'; $('#search').value = ''; render(); jumpTo(target); });
+    rem.append(b);
+  };
+  const bgMissing = ['BG-DM', 'BG-DSA', 'BG-PROG'].filter(c => !state.completed.has(c));
+  if (!state.completed.has('BG-OS') && !state.completed.has('BG-ARCH')) bgMissing.splice(2, 0, 'BG-OS');
+  bgMissing.forEach(c => chip('Background: ' + (c === 'BG-OS' ? 'computing systems' : C[c].title.toLowerCase()), slug(c)));
+  coreCodes.filter(c => !isTaken(c)).forEach(c => chip(disp(c), slug(c)));
+  const path = currentPath();
+  if (!path) chip('Choose capstone or thesis', 'g-path');
+  else G.path.paths[path].filter(c => !isTaken(c) && path === 'thesis').forEach(c => chip(C[c].title, slug(c)));
+  const eLeft = electivesNeeded() - sumCredits(electiveCodes.filter(isTaken));
+  if (eLeft > 0) chip(eLeft + ' elective credits', 'g-electives');
+  if (!rem.childNodes.length) rem.append(el('p', { class: 'empty', text: 'Everything is completed or planned. Confirm the plan with the Program Coordinator.' }));
+}
+
+/* ---------- semester plan ---------- */
+function termCredits(t) { return sumCredits(Object.keys(state.plan).filter(c => state.plan[c] === t)); }
+function renderPlan() {
+  const root = $('#plan');
+  root.replaceChildren();
+  TERMS.forEach((term, t) => {
+    const codes = Object.keys(state.plan).filter(c => state.plan[c] === t);
+    const cr = termCredits(t), cap = term.season === 'Summer' ? DATA.settings.summerMaxCredits : DATA.settings.maxCredits;
+    const box = el('div', { class: 'term' }, el('div', { class: 'thead' }, term.name, el('span', { text: cr + ' cr' + (cr > cap ? ' · heavy load' : '') })));
+    if (!codes.length) box.append(el('p', { class: 'empty', text: 'Nothing planned' }));
+    for (const code of codes) {
+      const probs = termProblems(code, t);
+      const x = el('button', { class: 'x', type: 'button', 'aria-label': 'Remove ' + disp(code) + ' from ' + term.name, text: '×' });
+      x.addEventListener('click', () => { delete state.plan[code]; commit(); });
+      const label = el('span', {}, el('span', { class: 'code', text: disp(code) }), ' ' + C[code].title);
+      label.style.cursor = 'pointer';
+      label.addEventListener('click', () => jumpTo(slug(code)));
+      const row = el('div', { class: 'pitem' + (probs.length ? ' bad' : ''), title: probs.join('; ') }, label, x);
+      box.append(row);
+      if (probs.length) box.append(el('p', { class: 'warn', text: disp(code) + ': ' + probs.join('; ') + '.' }));
+    }
+    root.append(box);
+  });
+}
+function autofill() {
+  if (!evalExpr(DATA.programPrereq, state.completed)) { say('Check off your admission background first; graduate courses stay locked until it is complete.'); return; }
+  const path = currentPath(), todo = [...coreCodes, ...(path === 'thesis' ? G.path.paths.thesis : [])];
+  let added = 0;
+  TERMS.forEach((term, t) => {
+    if (term.season === 'Summer') return; // the catalog's suggested plan uses fall and spring only
+    const cap = DATA.settings.maxCredits;
+    let load = termCredits(t);
+    for (const code of todo) {
+      if (isTaken(code) || load + C[code].credits > cap || termProblems(code, t).length) continue;
+      state.plan[code] = t; load += C[code].credits; added++;
+    }
+  });
+  commit();
+  say(added ? 'Added ' + added + ' required course' + (added > 1 ? 's' : '') + '. Electives and your capstone or thesis choice are up to you; pick them from the lists.' : 'Nothing new could be placed. Required courses are already planned, or the semesters are full.');
+}
+function planText() {
+  return TERMS.map((term, t) => {
+    const codes = Object.keys(state.plan).filter(c => state.plan[c] === t);
+    return codes.length ? term.name + ' (' + termCredits(t) + ' cr)\n' + codes.map(c => '  ' + disp(c) + '  ' + C[c].title).join('\n') : '';
+  }).filter(Boolean).join('\n\n') || 'No courses planned yet.';
+}
+function say(text) { $('#plan-msg').textContent = text; }
+
+/* ---------- details dialog (created on demand) ---------- */
+function openInfo(code) {
+  const c = C[code], st = status(code);
+  const usedBy = Object.keys(C).filter(k => exprCodes(C[k].prereq).includes(code) || exprCodes(C[k].advised).includes(code));
+  const gid = courseGroup[code];
+  const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'dlg-title' });
+  const close = el('button', { type: 'button', text: 'Close' });
+  const dl = el('dl');
+  const add = (k, v) => { if (v != null && v !== '') dl.append(el('dt', { text: k }), el('dd', {}, v)); };
+  add('Status', st.key === 'planned' ? 'Planned for ' + TERMS[st.term].name : legendLabel(st.key));
+  if (c.credits) add('Credits', String(c.credits));
+  if (c.dept) add('Department', DATA.departments[c.dept]);
+  if (c.tags) add('Topics', c.tags.map(t => DATA.tags[t]).join(', '));
+  if (c.kind === 'grad') add('Background', evalExpr(DATA.programPrereq, state.completed) ? 'Complete' : exprNode(DATA.programPrereq));
+  add('Catalog prerequisite', c.prereq ? exprNode(c.prereq) : 'None listed');
+  if (c.advised) add('Suggested order', el('span', {}, exprNode(c.advised), el('br'), el('small', { text: 'From the catalog’s suggested plan of study, not a catalog prerequisite.' })));
+  if (usedBy.length) add('Comes before', usedBy.map(disp).join(', '));
+  if (gid) add('Group rule', G[gid].note);
+  if (c.notes) add('Notes', el('ul', { style: 'margin:0;padding-left:18px' }, c.notes.map(n => el('li', { text: n }))));
+  if (c.dept) add('Catalog', el('a', { href: DATA.program.courseListUrl.replace('{dept}', c.dept.toLowerCase()), target: '_blank', rel: 'noopener', text: DATA.departments[c.dept] + ' course listings' }));
+  overlay.append(el('div', { class: 'modal' }, el('h2', { id: 'dlg-title', text: disp(code) + ' — ' + c.title }), dl, close));
+  const shut = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') shut(); };
+  close.addEventListener('click', shut);
+  overlay.addEventListener('click', e => { if (e.target === overlay) shut(); });
+  document.addEventListener('keydown', onKey);
+  document.body.append(overlay);
+  close.focus();
+}
+
+/* ---------- filters, help and controls (generated from the JSON) ---------- */
+function renderFilters() {
+  const make = (rootSel, items, prop) => {
+    const root = $(rootSel);
+    root.replaceChildren();
+    for (const [val, label] of items) {
+      const b = el('button', { class: 'chip' + (ui[prop] === val ? ' on' : ''), type: 'button', 'aria-pressed': String(ui[prop] === val), text: label });
+      b.addEventListener('click', () => { ui[prop] = val; render(); });
+      root.append(b);
+    }
+  };
+  make('#status-filters', [['all', 'All statuses'], ...DATA.statusLegend.map(s => [s.key, s.label])], 'status');
+  make('#tag-filters', [['all', 'All topics'], ...Object.entries(DATA.tags)], 'tag');
+}
+function buildHelp() {
+  const dl = el('dl', {}, DATA.statusLegend.flatMap(s => [el('dt', { text: s.label }), el('dd', { text: s.text })]));
+  $('#help-body').replaceChildren(
+    el('p', { class: 'note', text: 'Graduate courses need all four background areas (computing systems can be operating systems OR architecture). The catalog lists one course prerequisite (SFTW 500 before SFTW 555). When the switch in the plan panel is on, the order from the catalog’s suggested plan of study is also enforced. ' + DATA.settings.startNote }),
+    dl);
+}
+function confirmButton(btn, label, action) {
+  let armed = false, timer;
+  btn.addEventListener('click', () => {
+    if (!armed) { armed = true; btn.textContent = 'Click again to confirm'; timer = setTimeout(() => { armed = false; btn.textContent = label; }, 3000); return; }
+    clearTimeout(timer); armed = false; btn.textContent = label; action();
+  });
+}
+function initControls() {
+  const startSel = $('#start-term');
+  DATA.settings.startTerms.forEach(s => startSel.append(el('option', { value: s, text: s })));
+  startSel.value = state.start;
+  startSel.addEventListener('change', () => { state.start = startSel.value; buildTerms(); commit(); });
+  const seq = $('#seq-toggle');
+  seq.checked = state.sequence;
+  seq.addEventListener('change', () => { state.sequence = seq.checked; commit(); });
+  $('#search').addEventListener('input', e => { ui.search = e.target.value; renderRequirements(); });
+  $('#help-btn').addEventListener('click', e => { const open = $('#help').classList.toggle('open'); e.target.setAttribute('aria-expanded', String(open)); });
+  $('#autofill-btn').addEventListener('click', autofill);
+  confirmButton($('#clear-btn'), 'Clear plan', () => { state.plan = {}; commit(); say('Plan cleared.'); });
+  confirmButton($('#reset-btn'), 'Reset everything', () => { state.plan = {}; state.completed = new Set(); commit(); say('Everything was reset.'); });
+  $('#copy-btn').addEventListener('click', async () => {
+    const text = planText();
+    try { await navigator.clipboard.writeText(text); say('Plan copied to the clipboard.'); }
+    catch (e) {
+      let ta = $('#plan-text');
+      if (!ta) { ta = el('textarea', { id: 'plan-text', 'aria-label': 'Plan as text', readonly: true }); $('#plan-msg').after(ta); }
+      ta.value = text; ta.select(); say('Copying was blocked here, so the plan is shown below to copy by hand.');
+    }
+  });
+}
+
+function render() { renderFilters(); renderRequirements(); renderSummary(); renderPlan(); }
+function commit() { save(); render(); }
+
+buildTerms();
+buildHelp();
+initControls();
+render();
+}
+</script>
+</body>
+</html>
