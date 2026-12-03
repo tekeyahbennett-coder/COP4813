@@ -38,67 +38,25 @@
 
 <h3>Objective</h3>
 <p>
-Make the home page of this site work on a phone with the same menu
-choices and features as the desktop version, then analyze it with
-Google Lighthouse for Performance, Accessibility, Best Practices, and
-SEO in mobile mode.
+Make the home page work on a phone with the same menu and features as
+desktop, then audit it with Google Lighthouse in mobile mode.
 </p>
 
 <h3>Methodology</h3>
-<p>
-I used option 3 from the assignment: a single design that works on both
-phone and desktop. There is still only one <code>index.html</code> and
-one <code>style.css</code>; a media query changes the layout below
-40rem (640px).
-</p>
 <ul class="plain-list">
-<li>
-<strong>Collapsible menu.</strong> On a phone the five menu choices
-(Home, My Classes, My Assignments, Contact Form, and the Dark Mode
-toggle) fold behind a &ldquo;Menu&rdquo; button with a three-bar icon.
-On desktop the button is hidden and the menu shows as a bar, as before.
-</li>
-<li>
-<strong>Touch and click.</strong> The button listens for
-<code>touchend</code> so a tap opens the menu right away, and calls
-<code>preventDefault()</code> so the browser doesn't also fire a second
-synthetic <code>click</code> (which would close it again). A normal
-<code>click</code> listener handles the mouse and keyboard. A tap or
-click outside the menu closes it, and so does the Escape key.
-<code>touch-action: manipulation</code> removes the double-tap-zoom
-delay on links and buttons.
-</li>
-<li>
-<strong>Tap targets.</strong> Each menu item is at least 48px tall,
-which is the size Lighthouse and Google's guidance recommend for
-fingers.
-</li>
-<li>
-<strong>Images.</strong> The About Me graphic is an SVG with
-<code>max-width: 100%</code>, so it scales down to the screen and
-stays sharp on high-density displays.
-</li>
-<li>
-<strong>Accessibility.</strong> The button reports
-<code>aria-expanded</code> to screen readers, and if JavaScript is off
-the menu just stays open as a stacked list, so no page becomes
-unreachable.
-</li>
+<li>One responsive design: below 640px the menu folds behind a
+&ldquo;Menu&rdquo; button.</li>
+<li>The button opens on a tap (<code>touchend</code>) or a click, and
+tap targets are at least 48px tall.</li>
+<li>The About Me graphic scales to the screen width.</li>
+<li>Audited the live URL with Lighthouse 13.6 (Navigation mode,
+mobile) through PageSpeed Insights.</li>
 </ul>
-<p>
-I checked the layout at phone widths (390&ndash;412px) with touch
-emulation, then ran Lighthouse 13.6 in <strong>Navigation</strong>
-mode on the live GitHub Pages URL through PageSpeed Insights, which
-runs Lighthouse on an emulated Moto G Power phone over throttled
-&ldquo;Slow 4G.&rdquo; Google's separate Mobile-Friendly Test tool was
-retired in December 2023, so Lighthouse is the tool Google now points
-to for this check.
-</p>
 
 <h3>Results</h3>
 
 <table class="score-table">
-<caption>Lighthouse scores, mobile, home page (December 3, 2026)</caption>
+<caption>Lighthouse mobile scores</caption>
 <thead>
 <tr><th scope="col">Category</th><th scope="col">First run</th><th scope="col">After fix</th></tr>
 </thead>
@@ -112,98 +70,45 @@ to for this check.
 
 <figure class="capture">
 <img src="images/lighthouse-scores.png" alt="Lighthouse summary showing the four category scores for the mobile home page" loading="lazy">
-<figcaption>Overall Lighthouse scores (mobile).</figcaption>
+<figcaption>Overall scores.</figcaption>
 </figure>
 
 <h4>Performance</h4>
 <figure class="capture">
 <img src="images/lighthouse-performance.png" alt="Lighthouse Performance section with metrics and diagnostics" loading="lazy">
-<figcaption>Performance metrics and diagnostics.</figcaption>
 </figure>
 <p>
-The first run scored 90 because of one metric: <strong>Cumulative
-Layout Shift was 0.212</strong> (anything over 0.1 counts as poor).
-The cause was my own mobile menu. On a slow connection the browser
-painted the page with the full menu open, then <code>script.js</code>
-loaded and collapsed it, which pushed all the content upward. I
-reproduced the shift (0.212 exactly) by delaying the script on a
-throttled phone emulation, then fixed it with a one-line script in the
-<code>&lt;head&gt;</code> that adds a <code>js</code> class to the page
-before anything is drawn, so the menu is already collapsed on the
-first paint. If JavaScript is off, the class is never added and the
-menu stays visible. After the fix the metrics were:
+The first run had a layout shift of 0.212: the menu loaded open, then
+collapsed. A one-line script in the <code>&lt;head&gt;</code> now
+collapses it before the first paint, bringing the shift to 0. Remaining
+suggestions (render-blocking CSS, short cache times) come from GitHub
+Pages and don't affect the score.
 </p>
-<ul class="plain-list">
-<li>First Contentful Paint: 0.8 s</li>
-<li>Largest Contentful Paint: 0.8 s</li>
-<li>Total Blocking Time: 0 ms</li>
-<li>Cumulative Layout Shift: 0 (was 0.212)</li>
-<li>Speed Index: 0.8 s</li>
-</ul>
-<p>
-Lighthouse still lists two unscored suggestions:
-</p>
-<ul class="plain-list">
-<li>
-<strong>Render-blocking requests (about 140 ms):</strong>
-<code>style.css</code> has to load before the first paint. Inlining the
-CSS for the header and menu would remove this, at the cost of
-repeating it on every page.
-</li>
-<li>
-<strong>Efficient cache lifetimes (about 6 KiB):</strong> GitHub Pages
-serves files with a 10-minute cache time, and I can't change its
-server headers.
-</li>
-</ul>
 
 <h4>Accessibility</h4>
 <figure class="capture">
 <img src="images/lighthouse-accessibility.png" alt="Lighthouse Accessibility section listing passed audits" loading="lazy">
-<figcaption>Accessibility audits.</figcaption>
 </figure>
-<p>
-The page passes all 20 applicable automated checks, including color
-contrast, image alt text, heading order, button names, the
-<code>lang</code> attribute, and tap-target size. Lighthouse also lists
-10 items it can't test automatically, such as logical tab order and
-focus not getting trapped. I checked the menu by hand: it opens and
-closes from the keyboard, Escape closes it and returns focus to the
-button, and the focus outline is always visible.
-</p>
+<p>All automated checks pass. I also confirmed the menu works by keyboard.</p>
 
 <h4>Best Practices</h4>
 <figure class="capture">
 <img src="images/lighthouse-best-practices.png" alt="Lighthouse Best Practices section" loading="lazy">
-<figcaption>Best Practices audits.</figcaption>
 </figure>
 <p>
-An early test before deploying lost points for a browser console
-error: the site had no favicon, so the browser's automatic request for
-one returned a 404. Adding a <code>&lt;link rel="icon"&gt;</code>
-pointing to the site graphic cleared it. Lighthouse also shows unscored
-&ldquo;Trust and Safety&rdquo; items (Content Security Policy, HSTS,
-COOP, clickjacking protection, and Trusted Types). These come from HTTP
-response headers, which GitHub Pages controls, so they're outside what
-I can change on this host.
+All checks pass. Adding a favicon fixed an earlier console error.
 </p>
 
 <h4>SEO</h4>
 <figure class="capture">
 <img src="images/lighthouse-seo.png" alt="Lighthouse SEO section" loading="lazy">
-<figcaption>SEO audits.</figcaption>
 </figure>
-<p>
-All 8 applicable SEO checks pass: a viewport meta tag, a descriptive
-title and meta description, crawlable links with readable text, and
-legible font sizes on mobile. The one manual item, structured data,
-doesn't apply because the page doesn't use any.
-</p>
+<p>All checks pass.</p>
 
 <h4>Full reports</h4>
 <ul class="plain-list">
-<li><a href="https://pagespeed.web.dev/analysis/https-tekeyahbennett-coder-github-io-COP4813/uhj4jcsalrkmt5gcrzsmhw?form_factor=mobile">Full Lighthouse report after the fix (PageSpeed Insights)</a></li>
-<li><a href="https://pagespeed.web.dev/analysis/https-tekeyahbennett-coder-github-io-COP4813/djumqj9jtyktx9w1ow42kk?form_factor=mobile">Full Lighthouse report from the first run</a></li>
+<li><a href="https://pagespeed.web.dev/analysis/https-tekeyahbennett-coder-github-io-COP4813/uhj4jcsalrkmt5gcrzsmhw?form_factor=mobile">After the fix</a></li>
+<li><a href="https://pagespeed.web.dev/analysis/https-tekeyahbennett-coder-github-io-COP4813/djumqj9jtyktx9w1ow42kk?form_factor=mobile">First run</a></li>
 </ul>
 
 <p><a href="assignments.html">Back to My Assignments</a></p>
