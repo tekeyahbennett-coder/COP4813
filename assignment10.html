@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Assignment 10: Mobile Interface &amp; Lighthouse Audit | Te'Keyah Bennett</title>
+<title>Assignment 10: Lighthouse Mobile Audit | Te'Keyah Bennett</title>
 <meta name="description" content="COP4813 Assignment 10: a mobile interface for Te'Keyah Bennett's home page and a Google Lighthouse audit of its performance, accessibility, best practices, and SEO.">
 <meta name="author" content="Te'Keyah Bennett">
 <link rel="icon" href="site-graphic.svg" type="image/svg+xml">
@@ -34,82 +34,35 @@
 </nav>
 
 <main id="main-content">
-<h2>Assignment 10: Mobile Interface &amp; Lighthouse Audit</h2>
-
-<h3>Objective</h3>
-<p>
-Make the home page work on a phone with the same menu and features as
-desktop, then audit it with Google Lighthouse in mobile mode.
-</p>
-
-<h3>Methodology</h3>
-<ul class="plain-list">
-<li>One responsive design: below 640px the menu folds behind a
-&ldquo;Menu&rdquo; button.</li>
-<li>The button opens on a tap (<code>touchend</code>) or a click, and
-tap targets are at least 48px tall.</li>
-<li>The About Me graphic scales to the screen width.</li>
-<li>Audited the live URL with Lighthouse 13.6 (Navigation mode,
-mobile) through PageSpeed Insights.</li>
-</ul>
-
-<h3>Results</h3>
-
-<table class="score-table">
-<caption>Lighthouse mobile scores</caption>
-<thead>
-<tr><th scope="col">Category</th><th scope="col">First run</th><th scope="col">After fix</th></tr>
-</thead>
-<tbody>
-<tr><td>Performance</td><td>90</td><td>100</td></tr>
-<tr><td>Accessibility</td><td>100</td><td>100</td></tr>
-<tr><td>Best Practices</td><td>100</td><td>100</td></tr>
-<tr><td>SEO</td><td>100</td><td>100</td></tr>
-</tbody>
-</table>
+<h2>Assignment 10: Lighthouse Mobile Audit</h2>
+<p>Lighthouse results for the home page (mobile, Navigation mode).</p>
 
 <figure class="capture">
-<img src="images/lighthouse-scores.png" alt="Lighthouse summary showing the four category scores for the mobile home page" loading="lazy">
-<figcaption>Overall scores.</figcaption>
+<img src="images/lighthouse-scores.png" alt="Lighthouse scores: Performance 95, Accessibility 95, Best Practices 96, SEO 91" loading="lazy">
 </figure>
 
-<h4>Performance</h4>
+<h3>Performance: 95</h3>
 <figure class="capture">
-<img src="images/lighthouse-performance.png" alt="Lighthouse Performance section with metrics and diagnostics" loading="lazy">
+<img src="images/lighthouse-performance.png" alt="Lighthouse Performance section" loading="lazy">
 </figure>
 <p>
-The first run had a layout shift of 0.212: the menu loaded open, then
-collapsed. A one-line script in the <code>&lt;head&gt;</code> now
-collapses it before the first paint, bringing the shift to 0. Remaining
-suggestions (render-blocking CSS, short cache times) come from GitHub
-Pages and don't affect the score.
+jQuery and a Google Font load in the head and block rendering (about
+1.4 s). Most of jQuery is unused, and the image has no width or height.
 </p>
 
-<h4>Accessibility</h4>
+<h3>Accessibility: 95</h3>
 <figure class="capture">
-<img src="images/lighthouse-accessibility.png" alt="Lighthouse Accessibility section listing passed audits" loading="lazy">
+<img src="images/lighthouse-accessibility.png" alt="Lighthouse Accessibility section" loading="lazy">
 </figure>
-<p>All automated checks pass. I also confirmed the menu works by keyboard.</p>
+<p>The gray tagline text doesn't have enough contrast.</p>
 
-<h4>Best Practices</h4>
+<h3>Best Practices: 96</h3>
 <figure class="capture">
 <img src="images/lighthouse-best-practices.png" alt="Lighthouse Best Practices section" loading="lazy">
 </figure>
-<p>
-All checks pass. Adding a favicon fixed an earlier console error.
-</p>
+<p>A missing script file (<code>js/main.js</code>) logs an error to the console.</p>
 
-<h4>SEO</h4>
-<figure class="capture">
-<img src="images/lighthouse-seo.png" alt="Lighthouse SEO section" loading="lazy">
-</figure>
-<p>All checks pass.</p>
-
-<h4>Full reports</h4>
-<ul class="plain-list">
-<li><a href="https://pagespeed.web.dev/analysis/https-tekeyahbennett-coder-github-io-COP4813/uhj4jcsalrkmt5gcrzsmhw?form_factor=mobile">After the fix</a></li>
-<li><a href="https://pagespeed.web.dev/analysis/https-tekeyahbennett-coder-github-io-COP4813/djumqj9jtyktx9w1ow42kk?form_factor=mobile">First run</a></li>
-</ul>
+<p><a href="https://pagespeed.web.dev/analysis/https-tekeyahbennett-coder-github-io-COP4813/cjt667cdp14lojcexgepak?form_factor=mobile">Full Lighthouse report</a></p>
 
 <p><a href="assignments.html">Back to My Assignments</a></p>
 </main>
