@@ -57,8 +57,6 @@
   var menuBtn = document.getElementById("menuToggle");
 
   if (nav && menuBtn) {
-    nav.classList.add("js-collapsible");
-
     var setMenu = function (open) {
       nav.classList.toggle("open", open);
       menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
