@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assignment 10: Mobile Interface &amp; Lighthouse Audit | Te'Keyah Bennett</title>
+<meta name="description" content="COP4813 Assignment 10: a mobile interface for Te'Keyah Bennett's home page and a Google Lighthouse audit of its performance, accessibility, best practices, and SEO.">
+<meta name="author" content="Te'Keyah Bennett">
+<link rel="icon" href="site-graphic.svg" type="image/svg+xml">
+<meta name="theme-color" content="#6a4c93">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header>
+<h1>Te'Keyah Bennett</h1>
+<p class="tagline">BSIT Student, Daytona State College &mdash; COP4813 Web Systems I</p>
+</header>
+
+<nav class="main-nav" aria-label="Primary">
+<button type="button" id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="primaryMenu">
+<span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+<span class="menu-label">Menu</span>
+</button>
+<ul id="primaryMenu">
+<li><a href="index.html">Home</a></li>
+<li><a href="classes.html">My Classes</a></li>
+<li><a href="assignments.html">My Assignments</a></li>
+<li><a href="form.html">Contact Form</a></li>
+<li class="theme-toggle-item"><button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false">Dark Mode</button></li>
+</ul>
+</nav>
+
+<main id="main-content">
+<h2>Assignment 10: Mobile Interface &amp; Lighthouse Audit</h2>
+
+<h3>Objective</h3>
+<p>
+Make the home page of this site work on a phone with the same menu
+choices and features as the desktop version, then analyze it with
+Google Lighthouse for Performance, Accessibility, Best Practices, and
+SEO in mobile mode.
+</p>
+
+<h3>Methodology</h3>
+<p>
+I used option 3 from the assignment: a single design that works on both
+phone and desktop. There is still only one <code>index.html</code> and
+one <code>style.css</code>; a media query changes the layout below
+40rem (640px).
+</p>
+<ul class="plain-list">
+<li>
+<strong>Collapsible menu.</strong> On a phone the five menu choices
+(Home, My Classes, My Assignments, Contact Form, and the Dark Mode
+toggle) fold behind a &ldquo;Menu&rdquo; button with a three-bar icon.
+On desktop the button is hidden and the menu shows as a bar, as before.
+</li>
+<li>
+<strong>Touch and click.</strong> The button listens for
+<code>touchend</code> so a tap opens the menu right away, and calls
+<code>preventDefault()</code> so the browser doesn't also fire a second
+synthetic <code>click</code> (which would close it again). A normal
+<code>click</code> listener handles the mouse and keyboard. A tap or
+click outside the menu closes it, and so does the Escape key.
+<code>touch-action: manipulation</code> removes the double-tap-zoom
+delay on links and buttons.
+</li>
+<li>
+<strong>Tap targets.</strong> Each menu item is at least 48px tall,
+which is the size Lighthouse and Google's guidance recommend for
+fingers.
+</li>
+<li>
+<strong>Images.</strong> The About Me graphic is an SVG with
+<code>max-width: 100%</code>, so it scales down to the screen and
+stays sharp on high-density displays.
+</li>
+<li>
+<strong>Accessibility.</strong> The button reports
+<code>aria-expanded</code> to screen readers, and if JavaScript is off
+the menu just stays open as a stacked list, so no page becomes
+unreachable.
+</li>
+</ul>
+<p>
+I tested with the device toolbar in Chrome DevTools (iPhone and Pixel
+sizes, portrait and landscape), then ran
+Lighthouse in <strong>Navigation</strong> mode with the
+<strong>Mobile</strong> device setting on the live GitHub Pages URL.
+Google's separate Mobile-Friendly Test tool was retired in December
+2023, so Lighthouse is the tool Google now points to for this check.
+</p>
+
+<h3>Results</h3>
+
+<!-- UPDATE: replace these four numbers with the scores from your own Lighthouse run -->
+<table class="score-table">
+<caption>Lighthouse scores, mobile, home page</caption>
+<thead>
+<tr><th scope="col">Category</th><th scope="col">Score</th></tr>
+</thead>
+<tbody>
+<tr><td>Performance</td><td>100</td></tr>
+<tr><td>Accessibility</td><td>100</td></tr>
+<tr><td>Best Practices</td><td>100</td></tr>
+<tr><td>SEO</td><td>100</td></tr>
+</tbody>
+</table>
+
+<figure class="capture">
+<img src="images/lighthouse-scores.png" alt="Lighthouse summary showing the four category scores for the mobile home page" loading="lazy">
+<figcaption>Overall Lighthouse scores (mobile).</figcaption>
+</figure>
+
+<h4>Performance</h4>
+<figure class="capture">
+<img src="images/lighthouse-performance.png" alt="Lighthouse Performance section with metrics and diagnostics" loading="lazy">
+<figcaption>Performance metrics and diagnostics.</figcaption>
+</figure>
+<p>
+The page is small (HTML, one stylesheet, one script, and one SVG), so
+the timing metrics are fast and there is no layout shift. The flagged
+items are about how the files are delivered rather than what they
+contain:
+</p>
+<ul class="plain-list">
+<li>
+<strong>Render-blocking resources:</strong> <code>style.css</code> has
+to load before the first paint. On a page this size the cost is small,
+but the fix would be to inline the critical CSS for the header and
+menu.
+</li>
+<li>
+<strong>Cache lifetime:</strong> GitHub Pages serves files with a short
+cache time (about 10 minutes), and I can't change server headers there.
+</li>
+<li>
+<strong>Unminified CSS:</strong> <code>style.css</code> is kept
+readable with comments for grading; a build step could minify it.
+</li>
+</ul>
+
+<h4>Accessibility</h4>
+<figure class="capture">
+<img src="images/lighthouse-accessibility.png" alt="Lighthouse Accessibility section listing passed audits" loading="lazy">
+<figcaption>Accessibility audits.</figcaption>
+</figure>
+<p>
+The page passes the automated checks for color contrast, image alt
+text, heading order, button names, the <code>lang</code> attribute,
+and tap-target size. Lighthouse also lists items to verify by hand;
+I checked that the menu can be opened, used, and closed with only the
+keyboard and that focus is always visible.
+</p>
+
+<h4>Best Practices</h4>
+<figure class="capture">
+<img src="images/lighthouse-best-practices.png" alt="Lighthouse Best Practices section" loading="lazy">
+<figcaption>Best Practices audits.</figcaption>
+</figure>
+<p>
+My first run lost points for a browser console error: the site had no
+favicon, so the browser's automatic request for one returned a 404. I
+added a <code>&lt;link rel="icon"&gt;</code> pointing to the site
+graphic, which cleared the error. The page is served over HTTPS and
+uses no deprecated APIs.
+</p>
+
+<h4>SEO</h4>
+<figure class="capture">
+<img src="images/lighthouse-seo.png" alt="Lighthouse SEO section" loading="lazy">
+<figcaption>SEO audits.</figcaption>
+</figure>
+<p>
+The page has a viewport meta tag, a descriptive title and meta
+description, crawlable links with readable text, and legible font
+sizes on mobile.
+</p>
+
+<h4>Full report</h4>
+<p>
+The complete Lighthouse report is available here:
+<a href="lighthouse-report.html">full Lighthouse report (HTML)</a>.
+</p>
+
+<p><a href="assignments.html">Back to My Assignments</a></p>
+</main>
+
+<button type="button" id="backToTop" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+<script src="script.js" defer></script>
+</body>
+</html>

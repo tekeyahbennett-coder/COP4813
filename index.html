@@ -6,6 +6,8 @@
 <title>Te'Keyah Bennett | COP4813 Web Portfolio</title>
 <meta name="description" content="Personal web site of Te'Keyah Bennett, a BSIT student at Daytona State College, built for COP4813 Web Systems I to showcase coursework and web development skills.">
 <meta name="author" content="Te'Keyah Bennett">
+<link rel="icon" href="site-graphic.svg" type="image/svg+xml">
+<meta name="theme-color" content="#6a4c93">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,7 +19,11 @@
 </header>
 
 <nav class="main-nav" aria-label="Primary">
-<ul>
+<button type="button" id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="primaryMenu">
+<span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+<span class="menu-label">Menu</span>
+</button>
+<ul id="primaryMenu">
 <li><a href="index.html" aria-current="page">Home</a></li>
 <li><a href="classes.html">My Classes</a></li>
 <li><a href="assignments.html">My Assignments</a></li>

@@ -48,6 +48,61 @@
     });
   }
 
+  /* ---------- Mobile menu (Assignment 10) ----------
+     On small screens the nav collapses behind a "Menu" button.
+     A tap on a touchscreen and a click with a mouse both open it:
+     touchend handles the tap right away, then preventDefault() stops
+     the browser from firing a second, synthetic click afterward. */
+  var nav = document.querySelector("nav.main-nav");
+  var menuBtn = document.getElementById("menuToggle");
+
+  if (nav && menuBtn) {
+    nav.classList.add("js-collapsible");
+
+    var setMenu = function (open) {
+      nav.classList.toggle("open", open);
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.querySelector(".menu-label").textContent = open ? "Close" : "Menu";
+    };
+
+    var toggleMenu = function () {
+      setMenu(!nav.classList.contains("open"));
+    };
+
+    menuBtn.addEventListener("touchend", function (e) {
+      e.preventDefault();
+      toggleMenu();
+    });
+
+    menuBtn.addEventListener("click", toggleMenu);
+
+    /* Close the menu when tapping or clicking anywhere outside it */
+    var closeIfOutside = function (e) {
+      if (nav.classList.contains("open") && !nav.contains(e.target)) {
+        setMenu(false);
+      }
+    };
+    document.addEventListener("touchstart", closeIfOutside, { passive: true });
+    document.addEventListener("click", closeIfOutside);
+
+    /* Escape closes it and returns focus to the button (keyboard users) */
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("open")) {
+        setMenu(false);
+        menuBtn.focus();
+      }
+    });
+
+    /* Reset if the screen is rotated or resized up to desktop width */
+    if (window.matchMedia) {
+      var wide = window.matchMedia("(min-width: 40.0625rem)");
+      var onWidth = function () {
+        if (wide.matches) setMenu(false);
+      };
+      if (wide.addEventListener) wide.addEventListener("change", onWidth);
+    }
+  }
+
   /* ---------- Back-to-top button ---------- */
   var backBtn = document.getElementById("backToTop");
   if (backBtn) {
@@ -57,7 +112,7 @@
       } else {
         backBtn.classList.remove("visible");
       }
-    });
+    }, { passive: true });
     backBtn.addEventListener("click", function () {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
