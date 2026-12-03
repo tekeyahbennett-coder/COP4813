@@ -86,27 +86,27 @@ unreachable.
 </li>
 </ul>
 <p>
-I tested with the device toolbar in Chrome DevTools (iPhone and Pixel
-sizes, portrait and landscape), then ran
-Lighthouse in <strong>Navigation</strong> mode with the
-<strong>Mobile</strong> device setting on the live GitHub Pages URL.
-Google's separate Mobile-Friendly Test tool was retired in December
-2023, so Lighthouse is the tool Google now points to for this check.
+I checked the layout at phone widths (390&ndash;412px) with touch
+emulation, then ran Lighthouse 13.6 in <strong>Navigation</strong>
+mode on the live GitHub Pages URL through PageSpeed Insights, which
+runs Lighthouse on an emulated Moto G Power phone over throttled
+&ldquo;Slow 4G.&rdquo; Google's separate Mobile-Friendly Test tool was
+retired in December 2023, so Lighthouse is the tool Google now points
+to for this check.
 </p>
 
 <h3>Results</h3>
 
-<!-- UPDATE: replace these four numbers with the scores from your own Lighthouse run -->
 <table class="score-table">
-<caption>Lighthouse scores, mobile, home page</caption>
+<caption>Lighthouse scores, mobile, home page (December 3, 2026)</caption>
 <thead>
-<tr><th scope="col">Category</th><th scope="col">Score</th></tr>
+<tr><th scope="col">Category</th><th scope="col">First run</th><th scope="col">After fix</th></tr>
 </thead>
 <tbody>
-<tr><td>Performance</td><td>100</td></tr>
-<tr><td>Accessibility</td><td>100</td></tr>
-<tr><td>Best Practices</td><td>100</td></tr>
-<tr><td>SEO</td><td>100</td></tr>
+<tr><td>Performance</td><td>90</td><td>100</td></tr>
+<tr><td>Accessibility</td><td>100</td><td>100</td></tr>
+<tr><td>Best Practices</td><td>100</td><td>100</td></tr>
+<tr><td>SEO</td><td>100</td><td>100</td></tr>
 </tbody>
 </table>
 
@@ -121,25 +121,39 @@ Google's separate Mobile-Friendly Test tool was retired in December
 <figcaption>Performance metrics and diagnostics.</figcaption>
 </figure>
 <p>
-The page is small (HTML, one stylesheet, one script, and one SVG), so
-the timing metrics are fast and there is no layout shift. The flagged
-items are about how the files are delivered rather than what they
-contain:
+The first run scored 90 because of one metric: <strong>Cumulative
+Layout Shift was 0.212</strong> (anything over 0.1 counts as poor).
+The cause was my own mobile menu. On a slow connection the browser
+painted the page with the full menu open, then <code>script.js</code>
+loaded and collapsed it, which pushed all the content upward. I
+reproduced the shift (0.212 exactly) by delaying the script on a
+throttled phone emulation, then fixed it with a one-line script in the
+<code>&lt;head&gt;</code> that adds a <code>js</code> class to the page
+before anything is drawn, so the menu is already collapsed on the
+first paint. If JavaScript is off, the class is never added and the
+menu stays visible. After the fix the metrics were:
+</p>
+<ul class="plain-list">
+<li>First Contentful Paint: 0.8 s</li>
+<li>Largest Contentful Paint: 0.8 s</li>
+<li>Total Blocking Time: 0 ms</li>
+<li>Cumulative Layout Shift: 0 (was 0.212)</li>
+<li>Speed Index: 0.8 s</li>
+</ul>
+<p>
+Lighthouse still lists two unscored suggestions:
 </p>
 <ul class="plain-list">
 <li>
-<strong>Render-blocking resources:</strong> <code>style.css</code> has
-to load before the first paint. On a page this size the cost is small,
-but the fix would be to inline the critical CSS for the header and
-menu.
+<strong>Render-blocking requests (about 140 ms):</strong>
+<code>style.css</code> has to load before the first paint. Inlining the
+CSS for the header and menu would remove this, at the cost of
+repeating it on every page.
 </li>
 <li>
-<strong>Cache lifetime:</strong> GitHub Pages serves files with a short
-cache time (about 10 minutes), and I can't change server headers there.
-</li>
-<li>
-<strong>Unminified CSS:</strong> <code>style.css</code> is kept
-readable with comments for grading; a build step could minify it.
+<strong>Efficient cache lifetimes (about 6 KiB):</strong> GitHub Pages
+serves files with a 10-minute cache time, and I can't change its
+server headers.
 </li>
 </ul>
 
@@ -149,11 +163,13 @@ readable with comments for grading; a build step could minify it.
 <figcaption>Accessibility audits.</figcaption>
 </figure>
 <p>
-The page passes the automated checks for color contrast, image alt
-text, heading order, button names, the <code>lang</code> attribute,
-and tap-target size. Lighthouse also lists items to verify by hand;
-I checked that the menu can be opened, used, and closed with only the
-keyboard and that focus is always visible.
+The page passes all 20 applicable automated checks, including color
+contrast, image alt text, heading order, button names, the
+<code>lang</code> attribute, and tap-target size. Lighthouse also lists
+10 items it can't test automatically, such as logical tab order and
+focus not getting trapped. I checked the menu by hand: it opens and
+closes from the keyboard, Escape closes it and returns focus to the
+button, and the focus outline is always visible.
 </p>
 
 <h4>Best Practices</h4>
@@ -162,11 +178,14 @@ keyboard and that focus is always visible.
 <figcaption>Best Practices audits.</figcaption>
 </figure>
 <p>
-My first run lost points for a browser console error: the site had no
-favicon, so the browser's automatic request for one returned a 404. I
-added a <code>&lt;link rel="icon"&gt;</code> pointing to the site
-graphic, which cleared the error. The page is served over HTTPS and
-uses no deprecated APIs.
+An early test before deploying lost points for a browser console
+error: the site had no favicon, so the browser's automatic request for
+one returned a 404. Adding a <code>&lt;link rel="icon"&gt;</code>
+pointing to the site graphic cleared it. Lighthouse also shows unscored
+&ldquo;Trust and Safety&rdquo; items (Content Security Policy, HSTS,
+COOP, clickjacking protection, and Trusted Types). These come from HTTP
+response headers, which GitHub Pages controls, so they're outside what
+I can change on this host.
 </p>
 
 <h4>SEO</h4>
@@ -175,16 +194,17 @@ uses no deprecated APIs.
 <figcaption>SEO audits.</figcaption>
 </figure>
 <p>
-The page has a viewport meta tag, a descriptive title and meta
-description, crawlable links with readable text, and legible font
-sizes on mobile.
+All 8 applicable SEO checks pass: a viewport meta tag, a descriptive
+title and meta description, crawlable links with readable text, and
+legible font sizes on mobile. The one manual item, structured data,
+doesn't apply because the page doesn't use any.
 </p>
 
-<h4>Full report</h4>
-<p>
-The complete Lighthouse report is available here:
-<a href="lighthouse-report.html">full Lighthouse report (HTML)</a>.
-</p>
+<h4>Full reports</h4>
+<ul class="plain-list">
+<li><a href="https://pagespeed.web.dev/analysis/https-tekeyahbennett-coder-github-io-COP4813/uhj4jcsalrkmt5gcrzsmhw?form_factor=mobile">Full Lighthouse report after the fix (PageSpeed Insights)</a></li>
+<li><a href="https://pagespeed.web.dev/analysis/https-tekeyahbennett-coder-github-io-COP4813/djumqj9jtyktx9w1ow42kk?form_factor=mobile">Full Lighthouse report from the first run</a></li>
+</ul>
 
 <p><a href="assignments.html">Back to My Assignments</a></p>
 </main>
