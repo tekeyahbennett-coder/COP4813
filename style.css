@@ -78,7 +78,7 @@ header h1 {
 header p.tagline {
   margin: 0;
   font-style: italic;
-  color: var(--muted);
+  color: #aaaaaa;
 }
 
 /* Primary navigation menu */
@@ -151,6 +151,7 @@ main {
 }
 
 main h2 {
+  font-family: "Lora", Georgia, serif;
   color: var(--accent);
   border-bottom: 1px solid var(--border);
   padding-bottom: 0.3em;
