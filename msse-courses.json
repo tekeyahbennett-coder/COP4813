@@ -92,7 +92,7 @@
     {
       "id": "background",
       "title": "Admission background",
-      "description": "ERAU expects MSSE students to arrive with these four areas. Applicants missing one may be asked to take undergraduate prerequisite courses first. Every graduate course stays locked until all four areas are checked.",
+      "description": "Check each area you already have. Graduate courses unlock once all four are met; if one is missing, ERAU may ask you to take an undergraduate course first.",
       "items": [
         "BG-DM",
         "BG-DSA",
@@ -132,7 +132,7 @@
   ],
   "groups": {
     "compSystems": {
-      "title": "Computing systems (either one)",
+      "title": "Computing systems",
       "exclusive": false,
       "options": [
         [
@@ -142,7 +142,7 @@
           "BG-ARCH"
         ]
       ],
-      "note": "ERAU lists computing systems background such as operating systems or computer architecture. Either one satisfies this area; you do not need both."
+      "note": "Either one counts."
     },
     "path": {
       "title": "Pick one: Capstone (Option I) or Thesis (Option II)",
@@ -261,44 +261,29 @@
   },
   "courses": {
     "BG-DM": {
-      "code": "Discrete math",
+      "code": "Discrete mathematics",
       "title": "Discrete mathematics",
-      "kind": "background",
-      "notes": [
-        "Listed by ERAU as required background knowledge."
-      ]
+      "kind": "background"
     },
     "BG-DSA": {
-      "code": "Data structures",
+      "code": "Data structures and algorithms",
       "title": "Data structures and algorithms",
-      "kind": "background",
-      "notes": [
-        "Listed by ERAU as required background knowledge."
-      ]
+      "kind": "background"
     },
     "BG-OS": {
       "code": "Operating systems",
-      "title": "Operating systems course",
-      "kind": "background",
-      "notes": [
-        "Counts toward the computing systems area."
-      ]
+      "title": "Operating systems",
+      "kind": "background"
     },
     "BG-ARCH": {
-      "code": "Architecture",
-      "title": "Computer architecture course",
-      "kind": "background",
-      "notes": [
-        "Counts toward the computing systems area."
-      ]
+      "code": "Computer architecture",
+      "title": "Computer architecture",
+      "kind": "background"
     },
     "BG-PROG": {
-      "code": "Programming",
+      "code": "Programming in a high-level language",
       "title": "Programming in a high-level language",
-      "kind": "background",
-      "notes": [
-        "Listed by ERAU as required background knowledge."
-      ]
+      "kind": "background"
     },
     "SFTW 530": {
       "title": "Software Requirements Engineering",

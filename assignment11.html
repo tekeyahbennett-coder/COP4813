@@ -353,14 +353,14 @@ function createCard(code) {
   card.append(el('div', { class: 'flag' }, st.key === 'planned' ? TERMS[st.term].name : legendLabel(st.key)));
 
   const main = el('div', { class: 'main' });
-  main.append(el('div', { class: 'line1' }, el('span', { class: 'code', text: disp(code) }), el('span', { class: 'title', text: c.title })));
+  main.append(c.kind === 'background'
+    ? el('div', { class: 'line1' }, el('span', { class: 'title', text: c.title }))
+    : el('div', { class: 'line1' }, el('span', { class: 'code', text: disp(code) }), el('span', { class: 'title', text: c.title })));
   const meta = el('div', { class: 'meta' });
   if (c.credits) meta.append(el('span', { text: c.credits + ' credits' }));
   if (c.offering && c.offering.suggestedSlot) meta.append(el('span', { text: 'Suggested: ' + c.offering.suggestedSlot }));
   (c.tags || []).forEach(t => meta.append(el('span', { class: 'tag', text: DATA.tags[t] })));
   if (meta.childNodes.length) main.append(meta);
-  if (c.kind === 'grad' && !state.completed.has(code) && !evalExpr(DATA.programPrereq, state.completed))
-    main.append(el('p', { class: 'rq' }, el('b', { text: 'Background: ' }), el('span', { class: 'r un', text: 'not complete' })));
   if (c.prereq) main.append(rqLine('Catalog prerequisite', c.prereq));
   if (c.advised && state.sequence) main.append(rqLine('Suggested order', c.advised));
   if (st.key === 'na') main.append(el('p', { class: 'note', text: 'Not needed: you chose ' + st.by.map(disp).join(' + ') + ' in this group.' }));
@@ -397,9 +397,11 @@ function createCard(code) {
     });
     act.append(sel);
   }
-  const info = el('button', { class: 'info', type: 'button', text: 'Details' });
-  info.addEventListener('click', () => openInfo(code));
-  act.append(info);
+  if (c.kind !== 'background') {
+    const info = el('button', { class: 'info', type: 'button', text: 'Details' });
+    info.addEventListener('click', () => openInfo(code));
+    act.append(info);
+  }
   card.append(act);
   if (c.kind === 'grad' && st.key !== 'done' && st.key !== 'na') makeDraggable(card, code);
   return card;
@@ -443,6 +445,8 @@ function renderRequirements() {
   root.replaceChildren();
   for (const sec of DATA.sections) {
     const s = el('section', { class: 'req-section', id: 's-' + sec.id }, el('h2', { text: sec.title }), el('p', { text: sec.description }));
+    if (sec.id === 'core' && !evalExpr(DATA.programPrereq, state.completed))
+      s.append(el('p', { class: 'warn', text: 'Graduate courses are locked until the admission background above is complete.' }));
     let list = null, shown = 0;
     for (const item of sec.items) {
       if (item.startsWith('grp:')) { const box = createGroup(item.slice(4)); if (box) { s.append(box); shown++; list = null; } continue; }
@@ -490,7 +494,7 @@ function renderSummary() {
   };
   const bgMissing = ['BG-DM', 'BG-DSA', 'BG-PROG'].filter(c => !state.completed.has(c));
   if (!state.completed.has('BG-OS') && !state.completed.has('BG-ARCH')) bgMissing.splice(2, 0, 'BG-OS');
-  bgMissing.forEach(c => chip('Background: ' + (c === 'BG-OS' ? 'computing systems' : C[c].title.toLowerCase()), slug(c)));
+  if (bgMissing.length) chip('Admission background (' + bgMissing.length + ' of 4 left)', 's-background');
   coreCodes.filter(c => !isTaken(c)).forEach(c => chip(disp(c), slug(c)));
   const path = currentPath();
   if (!path) chip('Choose capstone or thesis', 'g-path');
@@ -604,7 +608,7 @@ function openInfo(code) {
   if (c.credits) add('Credits', String(c.credits));
   if (c.dept) add('Department', DATA.departments[c.dept]);
   if (c.tags) add('Topics', c.tags.map(t => DATA.tags[t]).join(', '));
-  if (c.kind === 'grad') add('Background', evalExpr(DATA.programPrereq, state.completed) ? 'Complete' : exprNode(DATA.programPrereq));
+  if (c.kind === 'grad') add('Background', evalExpr(DATA.programPrereq, state.completed) ? 'Complete' : 'Not complete yet');
   add('Catalog prerequisite', c.prereq ? exprNode(c.prereq) : 'None listed');
   if (c.advised) add('Suggested order', el('span', {}, exprNode(c.advised), el('br'), el('small', { text: 'From the catalog’s suggested plan of study, not a catalog prerequisite.' })));
   if (usedBy.length) add('Comes before', usedBy.map(disp).join(', '));
