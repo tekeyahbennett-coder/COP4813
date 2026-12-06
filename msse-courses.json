@@ -92,7 +92,7 @@
     {
       "id": "background",
       "title": "Admission background",
-      "description": "Check each area you already have. Graduate courses unlock once all four are met; if one is missing, ERAU may ask you to take an undergraduate course first.",
+      "description": "Check what you already have. Graduate courses unlock once all four are done.",
       "items": [
         "BG-DM",
         "BG-DSA",
@@ -132,7 +132,7 @@
   ],
   "groups": {
     "compSystems": {
-      "title": "Computing systems",
+      "title": "Computing systems (either):",
       "exclusive": false,
       "options": [
         [

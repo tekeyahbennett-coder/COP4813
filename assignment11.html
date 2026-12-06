@@ -93,6 +93,13 @@ h3{font-size:17px;margin:0}
 .term.no-drop{opacity:.45}
 .term.over{background:color-mix(in srgb,var(--done) 20%,transparent)}
 .hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+.checklist{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 16px}
+.bg-row{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.bg-row:first-child{border-top:0}
+.bg-label{font-weight:500}
+.bg-opts{display:flex;flex-wrap:wrap;gap:4px 18px}
+.bg-box{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.bg-box input{width:20px;height:20px;accent-color:var(--done)}
 .raw{margin:0 0 16px}.raw summary{cursor:pointer;font-weight:600;min-height:32px}
 .raw pre{overflow:auto;max-height:320px;font:13px/1.45 "IBM Plex Mono",monospace;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:10px;margin:8px 0 0}
 aside{position:sticky;top:16px;display:grid;gap:14px}
@@ -440,6 +447,30 @@ function createGroup(gid) {
   }
   return shown ? box : null;
 }
+/* ---------- admission background as a simple checklist ---------- */
+function bgBox(code, label) {
+  const cb = el('input', { type: 'checkbox', id: slug(code) + '-done' });
+  cb.checked = state.completed.has(code);
+  cb.addEventListener('change', () => {
+    if (cb.checked) state.completed.add(code); else state.completed.delete(code);
+    commit();
+  });
+  return el('label', { class: 'bg-box', for: cb.id, id: slug(code) }, cb, label);
+}
+function createChecklist(sec) {
+  const list = el('div', { class: 'checklist' });
+  for (const item of sec.items) {
+    if (item.startsWith('grp:')) {
+      const g = G[item.slice(4)];
+      list.append(el('div', { class: 'bg-row' }, el('span', { class: 'bg-label', text: g.title }),
+        el('span', { class: 'bg-opts' }, uniq(g.options.flat()).map(c => bgBox(c, C[c].title)))));
+    } else {
+      list.append(el('div', { class: 'bg-row' }, bgBox(item, C[item].title)));
+    }
+  }
+  return list;
+}
+
 function renderRequirements() {
   const root = $('#requirements');
   root.replaceChildren();
@@ -447,6 +478,7 @@ function renderRequirements() {
     const s = el('section', { class: 'req-section', id: 's-' + sec.id }, el('h2', { text: sec.title }), el('p', { text: sec.description }));
     if (sec.id === 'core' && !evalExpr(DATA.programPrereq, state.completed))
       s.append(el('p', { class: 'warn', text: 'Graduate courses are locked until the admission background above is complete.' }));
+    if (sec.id === 'background') { s.append(createChecklist(sec)); root.append(s); continue; }
     let list = null, shown = 0;
     for (const item of sec.items) {
       if (item.startsWith('grp:')) { const box = createGroup(item.slice(4)); if (box) { s.append(box); shown++; list = null; } continue; }
