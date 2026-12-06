@@ -13,6 +13,7 @@ A class advising tool for Embry-Riddle Aeronautical University's M.S. in Softwar
 - Admission background acts as a prerequisite for every graduate course, including an OR area (operating systems or computer architecture)
 - Capstone vs. thesis choice disables the other options and changes the elective credits needed (9 or 6)
 - Switch to enforce the catalog's suggested course order as extra prerequisites
+- Drag and drop: drag a course card onto a semester; semesters that meet the prerequisites light up, invalid drops are refused with the reason, and planned courses can be dragged between semesters
 - Semester planner: courses planned earlier count toward later prerequisites; rule breaks are flagged
 - Auto-fill for required core courses following the catalog's fall/spring plan
 - Progress strip and clickable "Still needed" list

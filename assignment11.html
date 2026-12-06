@@ -85,6 +85,14 @@ h3{font-size:17px;margin:0}
 .act select{font-size:14px;width:100%}
 .act .info{min-height:36px;font-size:14px}
 .flash{box-shadow:0 0 0 3px var(--sky)}
+.strip[draggable=true] .flag,.pitem[draggable=true] .code{cursor:grab}
+.strip[draggable=true] .flag::after{content:"⠿ drag";display:block;font-size:11px;font-weight:500;opacity:.85;margin-top:4px}
+.dragging{opacity:.45}
+.term{border-radius:8px;transition:background .15s}
+.term.can-drop{outline:2px dashed var(--done);outline-offset:-2px;background:color-mix(in srgb,var(--done) 8%,transparent);padding-inline:8px}
+.term.no-drop{opacity:.45}
+.term.over{background:color-mix(in srgb,var(--done) 20%,transparent)}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
 aside{position:sticky;top:16px;display:grid;gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -165,6 +173,7 @@ footer{color:var(--muted);font-size:14px}
             <button id="clear-btn">Clear plan</button>
             <button id="copy-btn">Copy plan</button>
           </div>
+          <p class="hint">Drag a course card onto a semester below. Green semesters accept it; others are dimmed. You can also drag planned courses between semesters, or use each card's dropdown.</p>
           <p class="msg" id="plan-msg" aria-live="polite"></p>
           <div id="plan"></div>
         </div>
@@ -538,6 +547,7 @@ function createCard(code) {
   info.addEventListener('click', () => openInfo(code));
   act.append(info);
   card.append(act);
+  if (c.kind === 'grad' && st.key !== 'done' && st.key !== 'na') makeDraggable(card, code);
   return card;
 }
 
@@ -644,7 +654,8 @@ function renderPlan() {
   TERMS.forEach((term, t) => {
     const codes = Object.keys(state.plan).filter(c => state.plan[c] === t);
     const cr = termCredits(t), cap = term.season === 'Summer' ? DATA.settings.summerMaxCredits : DATA.settings.maxCredits;
-    const box = el('div', { class: 'term' }, el('div', { class: 'thead' }, term.name, el('span', { text: cr + ' cr' + (cr > cap ? ' · heavy load' : '') })));
+    const box = el('div', { class: 'term', 'data-term': String(t) }, el('div', { class: 'thead' }, term.name, el('span', { text: cr + ' cr' + (cr > cap ? ' · heavy load' : '') })));
+    makeDropTarget(box, t);
     if (!codes.length) box.append(el('p', { class: 'empty', text: 'Nothing planned' }));
     for (const code of codes) {
       const probs = termProblems(code, t);
@@ -654,12 +665,54 @@ function renderPlan() {
       label.style.cursor = 'pointer';
       label.addEventListener('click', () => jumpTo(slug(code)));
       const row = el('div', { class: 'pitem' + (probs.length ? ' bad' : ''), title: probs.join('; ') }, label, x);
+      makeDraggable(row, code);
       box.append(row);
       if (probs.length) box.append(el('p', { class: 'warn', text: disp(code) + ': ' + probs.join('; ') + '.' }));
     }
     root.append(box);
   });
 }
+/* ---------- drag and drop onto the semester plan ---------- */
+let dragCode = null;
+function makeDraggable(node, code) {
+  node.setAttribute('draggable', 'true');
+  node.addEventListener('dragstart', e => {
+    dragCode = code;
+    e.dataTransfer.setData('text/plain', code);
+    e.dataTransfer.effectAllowed = 'move';
+    node.classList.add('dragging');
+    const ok = validTerms(code);
+    document.querySelectorAll('#plan .term').forEach(box => {
+      box.classList.add(ok.includes(+box.dataset.term) ? 'can-drop' : 'no-drop');
+    });
+  });
+  node.addEventListener('dragend', () => {
+    dragCode = null;
+    node.classList.remove('dragging');
+    document.querySelectorAll('#plan .term').forEach(box => box.classList.remove('can-drop', 'no-drop', 'over'));
+  });
+}
+function makeDropTarget(box, t) {
+  box.addEventListener('dragover', e => {
+    if (!dragCode) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = box.classList.contains('can-drop') ? 'move' : 'none';
+    box.classList.add('over');
+  });
+  box.addEventListener('dragleave', e => { if (!box.contains(e.relatedTarget)) box.classList.remove('over'); });
+  box.addEventListener('drop', e => {
+    e.preventDefault();
+    const code = dragCode || e.dataTransfer.getData('text/plain');
+    dragCode = null;
+    if (!C[code]) return;
+    const problems = termProblems(code, t);
+    if (problems.length) { say('Can’t place ' + disp(code) + ' in ' + TERMS[t].name + ': ' + problems.join('; ') + '.'); render(); return; }
+    state.plan[code] = t;
+    commit();
+    say(disp(code) + ' planned for ' + TERMS[t].name + '.');
+  });
+}
+
 function autofill() {
   if (!evalExpr(DATA.programPrereq, state.completed)) { say('Check off your admission background first; graduate courses stay locked until it is complete.'); return; }
   const path = currentPath(), todo = [...coreCodes, ...(path === 'thesis' ? G.path.paths.thesis : [])];
