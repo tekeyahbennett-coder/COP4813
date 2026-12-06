@@ -1,0 +1,1080 @@
+{
+  "program": {
+    "name": "M.S. in Software Engineering (MSSE)",
+    "school": "Embry-Riddle Aeronautical University — Daytona Beach",
+    "catalogUrl": "https://catalog.erau.edu/programs/graduate/masters/software-engineering/",
+    "courseListUrl": "https://catalog.erau.edu/courses/graduate/{dept}/",
+    "totalCredits": 30,
+    "offeringNote": "ERAU's catalog lists the campus and class hours for each course but does not publish which semesters each graduate course runs. Check the class schedule before registering.",
+    "dataFile": "msse-courses.json"
+  },
+  "settings": {
+    "termCycle": [
+      "Spring",
+      "Summer",
+      "Fall"
+    ],
+    "startTerms": [
+      "Fall 2027",
+      "Spring 2028",
+      "Fall 2028",
+      "Spring 2029"
+    ],
+    "startNote": "MSSE students start in fall or spring only; summer start is not offered.",
+    "termCount": 7,
+    "maxCredits": 9,
+    "summerMaxCredits": 6
+  },
+  "departments": {
+    "SFTW": "Software Engineering (SFTW)",
+    "CPSC": "Computer Science (CPSC)",
+    "CESC": "Computer Engineering (CESC)",
+    "SYSE": "Systems Engineering (SYSE)"
+  },
+  "tags": {
+    "process": "Process & management",
+    "safety": "Safety-critical",
+    "security": "Security",
+    "data": "Data, AI & algorithms",
+    "systems": "Systems & networks"
+  },
+  "programPrereq": {
+    "all": [
+      "BG-DM",
+      "BG-DSA",
+      {
+        "any": [
+          "BG-OS",
+          "BG-ARCH"
+        ]
+      },
+      "BG-PROG"
+    ]
+  },
+  "statusLegend": [
+    {
+      "key": "done",
+      "label": "Completed",
+      "text": "You checked this course as completed."
+    },
+    {
+      "key": "planned",
+      "label": "Planned",
+      "text": "Placed in a semester of your plan. A red code in the plan means a rule is no longer met."
+    },
+    {
+      "key": "available",
+      "label": "Available now",
+      "text": "Every requirement is already completed, so you could register for it."
+    },
+    {
+      "key": "later",
+      "label": "Plannable later",
+      "text": "Requirements will be met by courses already in your plan; choose a later semester."
+    },
+    {
+      "key": "locked",
+      "label": "Locked",
+      "text": "Something is missing. Red codes show what is still needed; green is completed, blue is planned."
+    },
+    {
+      "key": "na",
+      "label": "Not needed",
+      "text": "You chose a different option in a pick-one group, so this course is disabled."
+    },
+    {
+      "key": "todo",
+      "label": "Not yet",
+      "text": "An admission background area you have not checked yet."
+    }
+  ],
+  "sections": [
+    {
+      "id": "background",
+      "title": "Admission background",
+      "description": "ERAU expects MSSE students to arrive with these four areas. Applicants missing one may be asked to take undergraduate prerequisite courses first. Every graduate course stays locked until all four areas are checked.",
+      "items": [
+        "BG-DM",
+        "BG-DSA",
+        "grp:compSystems",
+        "BG-PROG"
+      ]
+    },
+    {
+      "id": "core",
+      "title": "Core requirements (18 credits)",
+      "description": "All six courses are required for both the capstone and the thesis option.",
+      "items": [
+        "SFTW 530",
+        "CPSC 532",
+        "SFTW 525",
+        "SFTW 510",
+        "SFTW 610",
+        "SFTW 650"
+      ]
+    },
+    {
+      "id": "path",
+      "title": "Capstone or thesis",
+      "description": "Choose one way to finish the degree.",
+      "items": [
+        "grp:path"
+      ]
+    },
+    {
+      "id": "electives",
+      "title": "Electives",
+      "description": "500–600 level courses in CESC, CPSC, SFTW or SYSE.",
+      "items": [
+        "grp:electives"
+      ]
+    }
+  ],
+  "groups": {
+    "compSystems": {
+      "title": "Computing systems (either one)",
+      "exclusive": false,
+      "options": [
+        [
+          "BG-OS"
+        ],
+        [
+          "BG-ARCH"
+        ]
+      ],
+      "note": "ERAU lists computing systems background such as operating systems or computer architecture. Either one satisfies this area; you do not need both."
+    },
+    "path": {
+      "title": "Pick one: Capstone (Option I) or Thesis (Option II)",
+      "exclusive": true,
+      "options": [
+        [
+          "SFTW 690"
+        ],
+        [
+          "SFTW 692"
+        ],
+        [
+          "SFTW 700-1",
+          "SFTW 700-2"
+        ]
+      ],
+      "paths": {
+        "capstone": [
+          "SFTW 690",
+          "SFTW 692"
+        ],
+        "thesis": [
+          "SFTW 700-1",
+          "SFTW 700-2"
+        ]
+      },
+      "note": "Option I: take SFTW 690 OR SFTW 692 (3 credits) plus 9 elective credits. Option II: take SFTW 700 Graduate Thesis (6 credits, split 3 + 3 over two semesters) plus 6 elective credits. Choosing one disables the others, and your choice changes how many elective credits you need."
+    },
+    "electives": {
+      "title": "Elective credits",
+      "type": "credits",
+      "requiredBy": {
+        "capstone": 9,
+        "thesis": 6,
+        "default": 9
+      },
+      "options": [
+        [
+          "SFTW 500"
+        ],
+        [
+          "SFTW 520"
+        ],
+        [
+          "SFTW 555"
+        ],
+        [
+          "SFTW 591"
+        ],
+        [
+          "CPSC 525"
+        ],
+        [
+          "CPSC 527"
+        ],
+        [
+          "CPSC 528"
+        ],
+        [
+          "CPSC 529"
+        ],
+        [
+          "CPSC 538"
+        ],
+        [
+          "CPSC 555"
+        ],
+        [
+          "CPSC 600"
+        ],
+        [
+          "CESC 500"
+        ],
+        [
+          "CESC 510"
+        ],
+        [
+          "CESC 526"
+        ],
+        [
+          "CESC 527"
+        ],
+        [
+          "CESC 528"
+        ],
+        [
+          "CESC 530"
+        ],
+        [
+          "CESC 600"
+        ],
+        [
+          "SYSE 500"
+        ],
+        [
+          "SYSE 505"
+        ],
+        [
+          "SYSE 530"
+        ],
+        [
+          "SYSE 560"
+        ],
+        [
+          "SYSE 610"
+        ],
+        [
+          "SYSE 625"
+        ],
+        [
+          "SYSE 660"
+        ]
+      ],
+      "note": "Capstone path needs 9 elective credits; thesis path needs 6. DSCI and HFCT courses can count only with Program Coordinator approval, and special topics, internships and research courses are arranged with the coordinator, so they are not listed here."
+    }
+  },
+  "courses": {
+    "BG-DM": {
+      "code": "Discrete math",
+      "title": "Discrete mathematics",
+      "kind": "background",
+      "notes": [
+        "Listed by ERAU as required background knowledge."
+      ]
+    },
+    "BG-DSA": {
+      "code": "Data structures",
+      "title": "Data structures and algorithms",
+      "kind": "background",
+      "notes": [
+        "Listed by ERAU as required background knowledge."
+      ]
+    },
+    "BG-OS": {
+      "code": "Operating systems",
+      "title": "Operating systems course",
+      "kind": "background",
+      "notes": [
+        "Counts toward the computing systems area."
+      ]
+    },
+    "BG-ARCH": {
+      "code": "Architecture",
+      "title": "Computer architecture course",
+      "kind": "background",
+      "notes": [
+        "Counts toward the computing systems area."
+      ]
+    },
+    "BG-PROG": {
+      "code": "Programming",
+      "title": "Programming in a high-level language",
+      "kind": "background",
+      "notes": [
+        "Listed by ERAU as required background knowledge."
+      ]
+    },
+    "SFTW 530": {
+      "title": "Software Requirements Engineering",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "tags": [
+        "process"
+      ],
+      "notes": [
+        "Suggested for your first semester, alongside CPSC 532."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Year 1, first semester"
+      }
+    },
+    "CPSC 532": {
+      "title": "Software Security Assessment",
+      "credits": 3,
+      "dept": "CPSC",
+      "kind": "grad",
+      "tags": [
+        "security"
+      ],
+      "notes": [
+        "Suggested for your first semester, alongside SFTW 530."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Year 1, first semester"
+      }
+    },
+    "SFTW 525": {
+      "title": "Software Quality Engineering and Assurance",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "tags": [
+        "process",
+        "safety"
+      ],
+      "advised": "SFTW 530",
+      "notes": [
+        "Suggested for the second semester.",
+        "Similar ground to elective SYSE 625 System Quality Assurance; compare them before taking both."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Year 1, second semester"
+      }
+    },
+    "SFTW 510": {
+      "title": "Software Project Management",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "tags": [
+        "process"
+      ],
+      "advised": "SFTW 530",
+      "notes": [
+        "Suggested for the second semester.",
+        "Similar ground to elective CESC 500 Engineering Project Management; compare them before taking both."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Year 1, second semester"
+      }
+    },
+    "SFTW 610": {
+      "title": "Software Systems Architecture and Design",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "tags": [
+        "process"
+      ],
+      "advised": {
+        "all": [
+          "SFTW 530",
+          {
+            "any": [
+              "SFTW 510",
+              "SFTW 525"
+            ]
+          }
+        ]
+      },
+      "notes": [
+        "Suggested for the start of the second year."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Year 2, first semester"
+      }
+    },
+    "SFTW 650": {
+      "title": "Current Trends in Software Engineering",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "tags": [
+        "process"
+      ],
+      "advised": "SFTW 610",
+      "notes": [
+        "Suggested for your final semester."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Year 2, second semester"
+      }
+    },
+    "SFTW 690": {
+      "title": "Graduate Research Project",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "advised": "SFTW 610",
+      "notes": [
+        "Capstone option. You need a faculty research-project advisor's agreement and an approved research area before you register.",
+        "Choose this OR SFTW 692, not both."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Year 2, second semester (capstone)"
+      }
+    },
+    "SFTW 692": {
+      "title": "Software Engineering Practicum",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "advised": "SFTW 610",
+      "notes": [
+        "Capstone practicum that builds on the core courses.",
+        "Choose this OR SFTW 690, not both."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Year 2, second semester (capstone)"
+      }
+    },
+    "SFTW 700-1": {
+      "code": "SFTW 700",
+      "title": "Graduate Thesis (first 3 credits)",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "advised": {
+        "all": [
+          "SFTW 530",
+          "CPSC 532"
+        ]
+      },
+      "notes": [
+        "Thesis path. The suggested plan starts the thesis at the beginning of the second year."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Year 2, first semester (thesis)"
+      }
+    },
+    "SFTW 700-2": {
+      "code": "SFTW 700",
+      "title": "Graduate Thesis (final 3 credits)",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "advised": "SFTW 700-1",
+      "notes": [
+        "Second half of the 6 thesis credits, usually in your final semester."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Year 2, second semester (thesis)"
+      }
+    },
+    "SFTW 500": {
+      "title": "Software Engineering Discipline",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "tags": [
+        "process"
+      ],
+      "notes": [
+        "Required before SFTW 555."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "SFTW 520": {
+      "title": "Formal Methods for Software Engineering",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "tags": [
+        "safety"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "SFTW 555": {
+      "title": "Object-Oriented Software Construction",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "tags": [
+        "process"
+      ],
+      "prereq": "SFTW 500",
+      "notes": [
+        "Catalog prerequisite: SFTW 500. Both courses count as electives, so plan them in order."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "SFTW 591": {
+      "title": "Graduate Seminar",
+      "credits": 3,
+      "dept": "SFTW",
+      "kind": "grad",
+      "tags": [
+        "process"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CPSC 525": {
+      "title": "Current Topics in Cybersecurity",
+      "credits": 3,
+      "dept": "CPSC",
+      "kind": "grad",
+      "tags": [
+        "security"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CPSC 527": {
+      "title": "System Exploitation and Penetration Testing",
+      "credits": 3,
+      "dept": "CPSC",
+      "kind": "grad",
+      "tags": [
+        "security"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CPSC 528": {
+      "title": "Multi-Agent Systems",
+      "credits": 3,
+      "dept": "CPSC",
+      "kind": "grad",
+      "tags": [
+        "data"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CPSC 529": {
+      "title": "Computer Security",
+      "credits": 3,
+      "dept": "CPSC",
+      "kind": "grad",
+      "tags": [
+        "security"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CPSC 538": {
+      "title": "Applied Cryptography",
+      "credits": 3,
+      "dept": "CPSC",
+      "kind": "grad",
+      "tags": [
+        "security"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CPSC 555": {
+      "title": "Artificial Intelligence",
+      "credits": 3,
+      "dept": "CPSC",
+      "kind": "grad",
+      "tags": [
+        "data"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CPSC 600": {
+      "title": "Advanced Algorithms",
+      "credits": 3,
+      "dept": "CPSC",
+      "kind": "grad",
+      "tags": [
+        "data"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CESC 500": {
+      "title": "Engineering Project Management",
+      "credits": 3,
+      "dept": "CESC",
+      "kind": "grad",
+      "tags": [
+        "process"
+      ],
+      "notes": [
+        "Similar ground to core SFTW 510; compare them before taking both."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CESC 510": {
+      "title": "Digital Signal Processing",
+      "credits": 3,
+      "dept": "CESC",
+      "kind": "grad",
+      "tags": [
+        "data"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CESC 526": {
+      "title": "Sensor Data Fusion",
+      "credits": 3,
+      "dept": "CESC",
+      "kind": "grad",
+      "tags": [
+        "data",
+        "systems"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CESC 527": {
+      "title": "Mobile Sensor Networks",
+      "credits": 3,
+      "dept": "CESC",
+      "kind": "grad",
+      "tags": [
+        "systems"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CESC 528": {
+      "title": "Networks",
+      "credits": 3,
+      "dept": "CESC",
+      "kind": "grad",
+      "tags": [
+        "systems"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CESC 530": {
+      "title": "Image Processing and Machine Vision",
+      "credits": 3,
+      "dept": "CESC",
+      "kind": "grad",
+      "tags": [
+        "data"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "CESC 600": {
+      "title": "Computer System Safety",
+      "credits": 3,
+      "dept": "CESC",
+      "kind": "grad",
+      "tags": [
+        "safety"
+      ],
+      "notes": [
+        "Pairs well with SYSE 505 for safety-critical software work."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "SYSE 500": {
+      "title": "Fundamentals of Systems Engineering",
+      "credits": 3,
+      "dept": "SYSE",
+      "kind": "grad",
+      "tags": [
+        "systems"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "SYSE 505": {
+      "title": "System Safety and Certification",
+      "credits": 3,
+      "dept": "SYSE",
+      "kind": "grad",
+      "tags": [
+        "safety",
+        "systems"
+      ],
+      "notes": [
+        "Pairs well with CESC 600 for safety-critical software work."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "SYSE 530": {
+      "title": "System Requirements Analysis and Modeling",
+      "credits": 3,
+      "dept": "SYSE",
+      "kind": "grad",
+      "tags": [
+        "systems"
+      ],
+      "notes": [
+        "Systems-level counterpart to core SFTW 530; expect some overlap."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "SYSE 560": {
+      "title": "Introduction to Systems Engineering Management",
+      "credits": 3,
+      "dept": "SYSE",
+      "kind": "grad",
+      "tags": [
+        "process",
+        "systems"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "SYSE 610": {
+      "title": "System Architecture Design and Modeling",
+      "credits": 3,
+      "dept": "SYSE",
+      "kind": "grad",
+      "tags": [
+        "systems"
+      ],
+      "notes": [
+        "Systems-level counterpart to core SFTW 610; expect some overlap."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "SYSE 625": {
+      "title": "System Quality Assurance",
+      "credits": 3,
+      "dept": "SYSE",
+      "kind": "grad",
+      "tags": [
+        "systems"
+      ],
+      "notes": [
+        "Similar ground to core SFTW 525; compare them before taking both."
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    },
+    "SYSE 660": {
+      "title": "Organizational Systems Management",
+      "credits": 3,
+      "dept": "SYSE",
+      "kind": "grad",
+      "tags": [
+        "process"
+      ],
+      "offering": {
+        "campus": [
+          "Daytona Beach"
+        ],
+        "classHours": {
+          "lecture": 3,
+          "lab": 0
+        },
+        "semesters": null,
+        "suggestedSlot": "Any semester (elective)"
+      }
+    }
+  }
+}
