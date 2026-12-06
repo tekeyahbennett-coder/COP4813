@@ -35,7 +35,7 @@
 
 <main id="main-content">
 <h2>Assignment 10: Lighthouse Mobile Audit</h2>
-<p>Lighthouse results for the home page (Chrome DevTools, mobile, Navigation mode).</p>
+<p>I ran Lighthouse in Chrome DevTools on my home page using Navigation mode and the Mobile setting. Here are my results.</p>
 
 <figure class="capture">
 <img src="Screenshot%202026-12-03%20173108.png" alt="Lighthouse scores: Performance 96, Accessibility 100, Best Practices 96, SEO 91" loading="lazy">
@@ -46,27 +46,30 @@
 <img src="Screenshot%202026-12-03%20174817.png" alt="Lighthouse Performance section" loading="lazy">
 </figure>
 <p>
-jQuery and a Google Font load in the head and block rendering. Most of
-jQuery is unused, and the image has no width or height.
+My performance score was 96. Lighthouse said the jQuery file and the
+Google Font in my head section slow down how fast the page shows up, and
+that a lot of the jQuery isn't even being used. It also pointed out that
+my image doesn't have a width and height set. I could fix these by
+removing jQuery since I don't really use it and adding a size to the image.
 </p>
 
 <h3>Accessibility: 100</h3>
 <figure class="capture">
 <img src="Screenshot%202026-12-03%20174842.png" alt="Lighthouse Accessibility section" loading="lazy">
 </figure>
-<p>No issues.</p>
+<p>I got 100 on accessibility, so Lighthouse didn't find any problems here.</p>
 
 <h3>Best Practices: 96</h3>
 <figure class="capture">
 <img src="Screenshot%202026-12-03%20174910.png" alt="Lighthouse Best Practices section" loading="lazy">
 </figure>
-<p>A missing script file (<code>js/main.js</code>) logs an error to the console.</p>
+<p>I lost a few points because of an error in the console. My page tries to load a file called js/main.js that doesn't exist, so I need to either add that file or take the link out.</p>
 
 <h3>SEO: 91</h3>
 <figure class="capture">
 <img src="Screenshot%202026-12-03%20174932.png" alt="Lighthouse SEO section" loading="lazy">
 </figure>
-<p>The page has no meta description.</p>
+<p>My SEO score went down because my home page doesn't have a meta description. Adding a short description of my site in the head should fix it.</p>
 
 <p><a href="assignments.html">Back to My Assignments</a></p>
 </main>
