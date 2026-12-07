@@ -1,0 +1,291 @@
+{
+  "title": "CMS Review",
+  "researchDate": "December 2026",
+  "systems": [
+    {
+      "Name": "WordPress",
+      "Support": [
+        "Open source (GPLv2)",
+        "Community project at WordPress.org; Automattic sells hosted WordPress.com and WordPress VIP",
+        "Supported by most hosting companies"
+      ],
+      "Technology": {
+        "language": "PHP (8.3+ recommended)",
+        "database": "MySQL 8.0+ or MariaDB 10.11+",
+        "webServer": "Apache or Nginx",
+        "client": "Browser-based admin with the Gutenberg block editor (React)"
+      },
+      "Capabilities": [
+        "Thousands of free and paid themes",
+        "Tens of thousands of plugins (e-commerce, SEO, forms, etc.)",
+        "Block editor and full-site editing",
+        "Built-in REST API, so it can also run headless",
+        "Very large community and documentation"
+      ],
+      "Limitations": [
+        "Security risk from third-party plugins and themes",
+        "Sites must be kept updated (core, plugins, themes)",
+        "Too many plugins can slow a site down",
+        "Complex custom data models need extra plugins or code"
+      ],
+      "Examples": [
+        {
+          "label": "wordpress.org",
+          "url": "https://wordpress.org/"
+        },
+        {
+          "label": "TechCrunch",
+          "url": "https://techcrunch.com/"
+        }
+      ],
+      "Sources": [
+        {
+          "label": "WordPress requirements",
+          "url": "https://wordpress.org/about/requirements/"
+        },
+        {
+          "label": "WordPress hosting handbook - compatibility",
+          "url": "https://make.wordpress.org/hosting/handbook/compatibility/"
+        },
+        {
+          "label": "WordPress plugin directory",
+          "url": "https://wordpress.org/plugins/"
+        }
+      ]
+    },
+    {
+      "Name": "Drupal",
+      "Support": [
+        "Open source (GPLv2)",
+        "Drupal Association and community; commercial support from companies such as Acquia"
+      ],
+      "Technology": {
+        "language": "PHP (Drupal 11 requires PHP 8.3), built on Symfony components",
+        "database": "MySQL 8.0, MariaDB 10.6, PostgreSQL 16, or SQLite 3.45",
+        "webServer": "Apache or Nginx",
+        "client": "Browser-based admin; Twig templates for themes"
+      },
+      "Capabilities": [
+        "Custom content types and fields without code",
+        "Detailed user roles and permissions",
+        "Strong multilingual support built into core",
+        "Thousands of contributed modules",
+        "JSON:API and REST in core for headless use"
+      ],
+      "Limitations": [
+        "Steeper learning curve than WordPress or Wix",
+        "Usually needs a developer to build and maintain",
+        "Major-version upgrades can require module updates",
+        "Fewer ready-made themes than WordPress"
+      ],
+      "Examples": [
+        {
+          "label": "drupal.org",
+          "url": "https://www.drupal.org/"
+        },
+        {
+          "label": "University of Oxford",
+          "url": "https://www.ox.ac.uk/"
+        }
+      ],
+      "Sources": [
+        {
+          "label": "Drupal 11 platform requirements",
+          "url": "https://www.drupal.org/about/core/blog/drupal-110-will-require-php-83-and-mysql-80"
+        },
+        {
+          "label": "Drupal database requirements",
+          "url": "https://www.drupal.org/docs/getting-started/system-requirements/database-server-requirements"
+        },
+        {
+          "label": "Drupal JSON:API module",
+          "url": "https://www.drupal.org/docs/core-modules-and-themes/core-modules/jsonapi-module"
+        }
+      ]
+    },
+    {
+      "Name": "Joomla",
+      "Support": [
+        "Open source (GPLv2)",
+        "Open Source Matters, Inc. and the Joomla community"
+      ],
+      "Technology": {
+        "language": "PHP (Joomla 5 needs PHP 8.1+, 8.3 recommended)",
+        "database": "MySQL 8.0.13+, MariaDB 10.4+, or PostgreSQL 12+",
+        "webServer": "Apache, Nginx, or Microsoft IIS",
+        "client": "Browser-based admin; template overrides for layouts"
+      },
+      "Capabilities": [
+        "Built-in multilingual support",
+        "Access control lists (ACL) for users and groups",
+        "Templates and template overrides",
+        "Extensions: components, modules, and plugins",
+        "Custom fields and a web services (REST) API"
+      ],
+      "Limitations": [
+        "Smaller extension and theme market than WordPress",
+        "Admin area is harder for beginners than simpler builders",
+        "Some extensions break between major versions",
+        "Smaller and shrinking market share"
+      ],
+      "Examples": [
+        {
+          "label": "joomla.org",
+          "url": "https://www.joomla.org/"
+        }
+      ],
+      "Sources": [
+        {
+          "label": "Joomla technical requirements",
+          "url": "https://manual.joomla.org/docs/get-started/technical-requirements/"
+        },
+        {
+          "label": "Joomla Extensions Directory",
+          "url": "https://extensions.joomla.org/"
+        }
+      ]
+    },
+    {
+      "Name": "Ghost",
+      "Support": [
+        "Open source (MIT license)",
+        "Ghost Foundation (non-profit) also sells managed hosting, Ghost(Pro)"
+      ],
+      "Technology": {
+        "language": "Node.js (Express web server)",
+        "database": "MySQL 8 in production (SQLite for development only)",
+        "webServer": "Nginx reverse proxy on Ubuntu",
+        "client": "Ember.js admin app; Handlebars themes"
+      },
+      "Capabilities": [
+        "Clean editor built for writing and publishing",
+        "Built-in memberships and paid subscriptions",
+        "Email newsletters sent from the CMS",
+        "Built-in SEO features",
+        "Content API so it can also run headless"
+      ],
+      "Limitations": [
+        "Focused on blogs and publications, not general websites",
+        "Far fewer themes and integrations than WordPress",
+        "Self-hosting needs a Linux server with Node.js (no cheap shared hosting)",
+        "Custom features require editing Handlebars themes or code"
+      ],
+      "Examples": [
+        {
+          "label": "Ghost blog",
+          "url": "https://ghost.org/blog/"
+        },
+        {
+          "label": "404 Media",
+          "url": "https://www.404media.co/"
+        }
+      ],
+      "Sources": [
+        {
+          "label": "Ghost architecture docs",
+          "url": "https://docs.ghost.org/architecture"
+        },
+        {
+          "label": "Ghost Ubuntu install requirements",
+          "url": "https://docs.ghost.org/install/ubuntu"
+        }
+      ]
+    },
+    {
+      "Name": "Contentful",
+      "Support": [
+        "Proprietary, commercial SaaS",
+        "Sold by Contentful (headquartered in Berlin and San Francisco)"
+      ],
+      "Technology": {
+        "language": "Cloud-hosted service; developers use any language through SDKs (JavaScript, Python, Java, etc.)",
+        "database": "Managed by Contentful in the cloud (not exposed to the customer)",
+        "webServer": "Content delivered by API through a global CDN",
+        "client": "Web app for editors; front end is built separately (React, Next.js, mobile apps, etc.)"
+      },
+      "Capabilities": [
+        "Headless, API-first content (REST and GraphQL)",
+        "Custom content models",
+        "One content source for websites, apps, and other channels",
+        "Localization and multiple environments",
+        "App framework and marketplace for integrations"
+      ],
+      "Limitations": [
+        "No built-in front end or themes; developers must build the site",
+        "Paid plans are expensive for small sites",
+        "Free plan has limits on users, records, and API usage",
+        "Content lives on a vendor platform (lock-in)"
+      ],
+      "Examples": [
+        {
+          "label": "Intercom",
+          "url": "https://www.intercom.com/"
+        }
+      ],
+      "Sources": [
+        {
+          "label": "Contentful developer docs",
+          "url": "https://www.contentful.com/developers/docs/"
+        },
+        {
+          "label": "Contentful pricing",
+          "url": "https://www.contentful.com/pricing/"
+        },
+        {
+          "label": "Contentful case study: Intercom",
+          "url": "https://www.contentful.com/case-studies/intercom/"
+        }
+      ]
+    },
+    {
+      "Name": "Shopify",
+      "Support": [
+        "Proprietary, commercial SaaS",
+        "Sold by Shopify Inc. (Ottawa, Canada); hosting included"
+      ],
+      "Technology": {
+        "language": "Ruby on Rails (hosted by Shopify)",
+        "database": "MySQL (managed by Shopify)",
+        "webServer": "Hosted by Shopify with a global CDN",
+        "client": "Liquid template language for themes; web and mobile admin"
+      },
+      "Capabilities": [
+        "Complete online store: products, cart, checkout, payments",
+        "Theme Store with free and paid themes",
+        "Thousands of apps in the Shopify App Store",
+        "Hosting, SSL, and security handled by Shopify",
+        "Storefront API for headless commerce"
+      ],
+      "Limitations": [
+        "Monthly subscription plus app costs",
+        "Extra transaction fees when not using Shopify Payments",
+        "Blogging and general content tools are basic",
+        "Less control over the server and checkout than self-hosted options"
+      ],
+      "Examples": [
+        {
+          "label": "Allbirds",
+          "url": "https://www.allbirds.com/"
+        },
+        {
+          "label": "Gymshark",
+          "url": "https://www.gymshark.com/"
+        }
+      ],
+      "Sources": [
+        {
+          "label": "Shopify pricing",
+          "url": "https://www.shopify.com/pricing"
+        },
+        {
+          "label": "Liquid reference",
+          "url": "https://shopify.dev/docs/api/liquid"
+        },
+        {
+          "label": "Shopify Engineering blog",
+          "url": "https://shopify.engineering/"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assignment 12: CMS Review | Te'Keyah Bennett</title>
+<meta name="description" content="COP4813 Assignment 12: a comparison of six web content management systems, generated with JavaScript from an external JSON file.">
+<meta name="author" content="Te'Keyah Bennett">
+<link rel="icon" href="site-graphic.svg" type="image/svg+xml">
+<meta name="theme-color" content="#6a4c93">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className += " js";</script>
+<style>
+/* Assignment 12 page styles */
+.table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.5rem 0;
+}
+#cms-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 60rem;
+  font-size: 0.92rem;
+}
+#cms-table th,
+#cms-table td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.6em;
+  text-align: left;
+  vertical-align: top;
+}
+#cms-table th {
+  background-color: var(--nav-bg);
+  color: #ffffff;
+}
+#cms-table ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+#cms-table li {
+  margin-bottom: 0.3em;
+}
+#cms-table .sources-label {
+  margin-top: 0.6em;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+#cms-table td:first-child ul {
+  font-size: 0.85rem;
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header>
+<h1>Te'Keyah Bennett</h1>
+<p class="tagline">BSIT Student, Daytona State College &mdash; COP4813 Web Systems I</p>
+</header>
+
+<nav class="main-nav" aria-label="Primary">
+<button type="button" id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="primaryMenu">
+<span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+<span class="menu-label">Menu</span>
+</button>
+<ul id="primaryMenu">
+<li><a href="index.html">Home</a></li>
+<li><a href="classes.html">My Classes</a></li>
+<li><a href="assignments.html">My Assignments</a></li>
+<li><a href="form.html">Contact Form</a></li>
+<li class="theme-toggle-item"><button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false">Dark Mode</button></li>
+</ul>
+</nav>
+
+<main id="main-content">
+<h2>Assignment 12: CMS Review</h2>
+<p>This table compares six web content management systems: four open-source systems (WordPress, Drupal, Joomla, Ghost) and two commercial SaaS platforms (Contentful, Shopify). The data is stored in an external JSON file (<a href="cms.json">cms.json</a>) and the table is generated with JavaScript (<a href="cms.js">cms.js</a>). Sources for each system are listed under its name. Research current as of <span id="research-date"></span>.</p>
+
+<div id="cms-table-container" class="table-wrap">Loading CMS data...</div>
+
+<p><a href="assignments.html">Back to My Assignments</a></p>
+</main>
+
+<button type="button" id="backToTop" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+<script src="cms.js"></script>
+<script src="script.js" defer></script>
+</body>
+</html>
